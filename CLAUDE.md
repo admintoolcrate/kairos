@@ -73,7 +73,8 @@ AGP 8.11, Gradle 8.14, compile/target SDK 36, **min SDK 26**. Versions live in
 ## Look
 Kairos follows the ToolCrate family look shared with Stagira, Lyceum and Telos:
 **read `docs/family-look.md`** (the same file in all four repos; change it in all four).
-In short: Mono palette (`ui/theme/Color.kt`: black on white, true black at night, no red),
+In short: palette in `ui/theme/Color.kt` (black on white, true black at night, the cover's teal cloth
+#0F2628 by day and aqua foil #8FD3D3 at night as the accent, no red),
 EB Garamond only for display moments (name, timer, panic text, passages, `ScreenTitle`),
 Inter for everything else, 24 dp cards and pill buttons, hairline dividers. Fonts are OFL
 (licences in `third_party/`). Play icon and feature graphic come from `tools/family_graphics.py`.

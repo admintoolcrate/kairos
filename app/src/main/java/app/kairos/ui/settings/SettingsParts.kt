@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.unit.dp
+import app.kairos.ui.components.AccentRule
 import app.kairos.ui.components.Heading
 import app.kairos.ui.components.LinkButton
 
@@ -44,6 +45,7 @@ fun SettingsPage(title: String, onBack: () -> Unit, content: @Composable ColumnS
     ) {
         LinkButton("Back", onBack)
         Heading(title, style = ScreenTitle)
+        AccentRule(Modifier.width(28.dp), strong = true)
         Spacer(Modifier.height(4.dp))
         content()
         Spacer(Modifier.height(32.dp))
@@ -60,6 +62,7 @@ fun Body(text: String, muted: Boolean = true) = Text(
 @Composable
 fun SectionTitle(text: String) {
     Spacer(Modifier.height(8.dp))
+    AccentRule(Modifier.width(20.dp), strong = true)
     Heading(text, style = MaterialTheme.typography.titleLarge)
 }
 

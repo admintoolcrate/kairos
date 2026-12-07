@@ -88,7 +88,7 @@ fun BreathingGuide(
     }
 
     val frame: BreathFrame = engine.frameAt(elapsed)
-    val ink = MaterialTheme.colorScheme.secondary
+    val ink = MaterialTheme.colorScheme.primary
     val fill = MaterialTheme.colorScheme.secondaryContainer
     val line = MaterialTheme.colorScheme.outlineVariant
 

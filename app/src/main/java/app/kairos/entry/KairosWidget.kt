@@ -30,20 +30,48 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import app.kairos.MainActivity
 import app.kairos.panic.PanicActivity
+import app.kairos.data.Prefs
+import app.kairos.data.Settings
 import app.kairos.ui.theme.Mono
+import app.kairos.ui.theme.ThemeMode
+import androidx.compose.ui.graphics.Color
+import androidx.glance.appwidget.updateAll
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
+import androidx.glance.unit.ColorProvider as FixedColour
 
-/** Two big buttons on the home screen, each one tap from the right place. */
+/**
+ * Two big buttons on the home screen, each one tap from the right place. Drawn the family way
+ * (docs/family-look.md): the theme's page colour, as see-through as Settings says, with each
+ * button on Kairos's soft teal. Reads cached settings only; falls back to the defaults.
+ */
 class KairosWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Single
+
+    @EntryPoint
+    @InstallIn(SingletonComponent::class)
+    interface Deps {
+        fun prefs(): Prefs
+    }
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val urge = MainActivity.urgeIntent(context)
         val panic = PanicActivity.intent(context)
+        val settings = runCatching { EntryPointAccessors.fromApplication(context, Deps::class.java).prefs().current() }
+            .getOrNull() ?: Settings()
+        val opacity = 1f - settings.widgetTransparency.coerceIn(0, 100) / 100f
+        fun follow(day: Color, night: Color): androidx.glance.unit.ColorProvider = when (settings.theme) {
+            ThemeMode.System -> ColorProvider(day = day, night = night)
+            ThemeMode.Light -> FixedColour(day)
+            ThemeMode.Dark -> FixedColour(night)
+        }
         provideContent {
-            val page = ColorProvider(day = Mono.Page, night = Mono.NightPage)
-            val card = ColorProvider(day = Mono.Card, night = Mono.NightCard)
-            val ink = ColorProvider(day = Mono.Ink, night = Mono.NightInk)
-            val muted = ColorProvider(day = Mono.Muted, night = Mono.NightMuted)
+            val page = follow(Mono.Page.copy(alpha = opacity), Mono.NightPage.copy(alpha = opacity))
+            val card = follow(Mono.Tint.copy(alpha = opacity), Mono.NightTint.copy(alpha = opacity))
+            val ink = follow(Mono.Ink, Mono.NightInk)
+            val muted = follow(Mono.Muted, Mono.NightMuted)
             Row(
                 GlanceModifier.fillMaxSize().background(page).cornerRadius(24.dp).padding(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -76,6 +104,12 @@ class KairosWidget : GlanceAppWidget() {
         }
     }
 
+    companion object {
+        /** Redraws the widget after a setting it shows has changed. */
+        suspend fun refresh(context: Context) {
+            runCatching { KairosWidget().updateAll(context) }
+        }
+    }
 }
 
 class KairosWidgetReceiver : GlanceAppWidgetReceiver() {

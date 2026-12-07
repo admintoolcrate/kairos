@@ -1,6 +1,26 @@
 package app.kairos.ui.settings
 
 import android.app.StatusBarManager
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Slider
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import app.kairos.entry.KairosWidget
+import app.kairos.ui.theme.Mono
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
@@ -78,7 +98,7 @@ fun SettingsIndex(vm: SettingsViewModel, onBack: () -> Unit, go: (String) -> Uni
         NavRow("Support line", crisis?.line?.let { "${it.name}, ${it.number}" } ?: "Not set for your region", { go(SettingsRoutes.Crisis) })
         NavRow("Breathing", "In ${settings.inhaleSeconds}, out ${settings.exhaleSeconds}" + if (settings.haptics) ", gentle taps" else "", { go(SettingsRoutes.Breathing) })
         NavRow("Urge mode", "${settings.urgeMinutes} minutes, ${settings.distractions.size} things to do", { go(SettingsRoutes.Urge) })
-        NavRow("Appearance and motion", "${settings.theme.label()}, ${settings.motion.label()}", { go(SettingsRoutes.Look) })
+        NavRow("Appearance", "${settings.theme.label()}, widget ${settings.widgetTransparency} % see-through", { go(SettingsRoutes.Look) })
         NavRow("Getting here fast", "Quick Settings tile, widget, lock screen", { go(SettingsRoutes.Access) })
         NavRow("App lock", if (secrets?.enabled == true) "On for history and settings" else "Off", { go(SettingsRoutes.Lock) })
         if (showBackup) NavRow("Backup", "Export, import, Google Drive", { go(SettingsRoutes.Backup) })
@@ -87,8 +107,7 @@ fun SettingsIndex(vm: SettingsViewModel, onBack: () -> Unit, go: (String) -> Uni
     }
 }
 
-private fun ThemeMode.label() = when (this) { ThemeMode.System -> "Follows the system"; ThemeMode.Light -> "Light"; ThemeMode.Dark -> "Dark" }
-private fun MotionPref.label() = when (this) { MotionPref.System -> "system motion"; MotionPref.Reduced -> "reduced motion"; MotionPref.Full -> "full motion" }
+private fun ThemeMode.label() = when (this) { ThemeMode.System -> "Follows the phone"; ThemeMode.Light -> "Light"; ThemeMode.Dark -> "Dark" }
 
 @Composable
 fun CardsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
@@ -237,6 +256,9 @@ fun BreathingSettingsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
             vm.update { it.copy(inhaleSeconds = BreathPattern.Default.inhaleSeconds, exhaleSeconds = BreathPattern.Default.exhaleSeconds) }
         })
         SwitchRow("Gentle taps", "A soft vibration as each breath turns.", settings.haptics) { on -> vm.update { it.copy(haptics = on) } }
+        SwitchRow("Still circle", "Keep the circle still and change only the words.", settings.motion == MotionPref.Reduced) { on ->
+            vm.update { it.copy(motion = if (on) MotionPref.Reduced else MotionPref.System) }
+        }
     }
 }
 
@@ -269,12 +291,22 @@ fun UrgeSettingsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
 fun LookScreen(vm: SettingsViewModel, onBack: () -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val settings = s ?: return
-    SettingsPage("Appearance and motion", onBack) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    // Until you choose, Kairos follows the phone: show whichever it is drawing.
+    val dark = MaterialTheme.colorScheme.background == Mono.NightPage
+    val shown = when (settings.theme) { ThemeMode.System -> if (dark) ThemeMode.Dark else ThemeMode.Light; else -> settings.theme }
+    SettingsPage("Appearance", onBack) {
         SectionTitle("Theme")
-        ChoiceRow(listOf(ThemeMode.System to "System", ThemeMode.Light to "Light", ThemeMode.Dark to "Dark"), settings.theme) { t -> vm.update { it.copy(theme = t) } }
-        SectionTitle("Motion")
-        Body("Reduced motion keeps the breathing circle still and changes only the words.")
-        ChoiceRow(listOf(MotionPref.System to "System", MotionPref.Reduced to "Reduced", MotionPref.Full to "Full"), settings.motion) { m -> vm.update { it.copy(motion = m) } }
+        ChoiceRow(listOf(ThemeMode.Light to "Light", ThemeMode.Dark to "Dark"), shown) { t ->
+            vm.update { it.copy(theme = t) }
+            scope.launch { KairosWidget.refresh(context) }
+        }
+        SectionTitle("Widget transparency")
+        WidgetTransparency(settings.widgetTransparency) { v ->
+            vm.update { it.copy(widgetTransparency = v) }
+            scope.launch { KairosWidget.refresh(context) }
+        }
         Body("Text size follows your phone's font size setting. Kairos is built to stay readable at the largest sizes.")
     }
 }
@@ -382,3 +414,45 @@ fun StagiraSettingsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
     }
 }
 
+
+/**
+ * The family's one widget option (docs/family-look.md): how see-through the widget's background
+ * is, 0 to 100 percent in steps of 10, with a small preview over a stand-in for the wallpaper.
+ */
+@Composable
+private fun WidgetTransparency(percent: Int, onChange: (Int) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    var value by remember(percent) { mutableFloatStateOf(percent.toFloat()) }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Slider(
+            value = value,
+            onValueChange = { value = it },
+            onValueChangeFinished = { onChange(value.roundToInt()) },
+            valueRange = 0f..100f,
+            steps = 9,
+            modifier = Modifier.weight(1f).semantics { contentDescription = "Widget transparency" },
+        )
+        Text("${value.roundToInt()} %", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant,
+            modifier = Modifier.padding(start = 12.dp))
+    }
+    val dark = colors.background == Mono.NightPage
+    val wallpaper = if (dark) listOf(Color(0xFF3A3F46), Color(0xFF1B1D21)) else listOf(Color(0xFFC9CDD3), Color(0xFF9EA4AD))
+    Box(
+        Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(24.dp))
+            .background(Brush.linearGradient(wallpaper)).padding(14.dp),
+    ) {
+        Row(
+            Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp))
+                .background(colors.background.copy(alpha = 1f - value / 100f)).padding(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            listOf("An urge", "Panic").forEach { label ->
+                Box(
+                    Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(14.dp))
+                        .background(colors.secondaryContainer.copy(alpha = 1f - value / 100f)).padding(horizontal = 12.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) { Text(label, style = MaterialTheme.typography.titleMedium, color = colors.onBackground) }
+            }
+        }
+    }
+}
