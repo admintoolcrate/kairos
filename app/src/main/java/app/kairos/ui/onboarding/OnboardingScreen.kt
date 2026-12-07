@@ -100,7 +100,7 @@ fun OnboardingScreen(onDone: () -> Unit, onSetUp: (String) -> Unit, vm: Onboardi
                     "Optional, and you can do it later. A few minutes now means it's ready when you need it.",
                     style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                QuietButton("Write cards in your own words", { onSetUp(SettingsRoutes.Cards) })
+                QuietButton("Write your own cards", { onSetUp(SettingsRoutes.Cards) })
                 QuietButton("Add someone to call", { onSetUp(SettingsRoutes.Contacts) })
                 QuietButton("Check your support line", { onSetUp(SettingsRoutes.Crisis) })
                 QuietButton("Add the quick tile or widget", { onSetUp(SettingsRoutes.Access) })

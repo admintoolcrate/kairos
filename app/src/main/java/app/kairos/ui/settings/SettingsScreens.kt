@@ -98,7 +98,7 @@ fun CardsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
     var editing by rememberSaveable { mutableStateOf<Long?>(null) }
     var editText by rememberSaveable { mutableStateOf("") }
     SettingsPage("Your words", onBack) {
-        Body("These cards are shown during panic help. Write them now, in your own voice, for the you who will read them later.")
+        Body("These cards are shown during panic help. Add your own while you feel steady, or keep the built-in ones.")
         cards.forEachIndexed { i, card ->
             PaperCard {
                 if (editing == card.id) {

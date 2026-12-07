@@ -85,7 +85,7 @@ class PanicSafetyTest {
         compose.onNodeWithText("If you have chest pain or trouble breathing, call emergency services.").assertExists()
         compose.onNodeWithText("Words").performClick()
         compose.settle()
-        compose.onNodeWithText("One breath at a time. That's all I need to do right now.").assertExists()
+        compose.onNodeWithText("Breathe out slowly. Longer out than in.").assertExists()
     }
 
     @Test fun `call page shows the line for the country the person chose`() {
