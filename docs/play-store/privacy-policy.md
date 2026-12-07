@@ -21,7 +21,7 @@ Kairos stores the following **only on your phone**, in the app's private storage
 
 - the reassurance cards you write;
 - the names and phone numbers of people you choose as trusted contacts;
-- your settings (for example breathing timing, theme, your support line);
+- your settings (for example breathing timing, theme, the country you chose and your support line);
 - a simple history of sessions: when you used urge or panic help, how an urge went if you
   chose to say, and the optional 1 to 5 check-in.
 
@@ -31,7 +31,8 @@ There are no accounts. Kairos has no servers, and we (the developer) never recei
 
 - No ads and no advertising ID.
 - No analytics, tracking, crash reporting or third-party SDKs that collect data.
-- No location, microphone, camera or contacts permissions. When you pick a trusted contact,
+- No location, microphone, camera or contacts permissions. To suggest your country, Kairos reads only
+  your phone's network or SIM country, which needs no permission and never leaves the phone. When you pick a trusted contact,
   Android lets Kairos read just that one name and number, once.
 - No internet use at all, except the optional Google Drive backup below.
 
