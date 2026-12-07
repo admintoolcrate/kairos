@@ -51,6 +51,17 @@ object CrisisLines {
 
     const val FALLBACK_EMERGENCY = "112"
 
+    /** Saved when the person says they are somewhere not in the table (ISO's "unknown" code). */
+    const val ELSEWHERE = "ZZ"
+
+    /** The country's name in the person's language, e.g. "United Kingdom" for GB. */
+    fun countryName(code: String, locale: java.util.Locale = java.util.Locale.getDefault()): String =
+        java.util.Locale("", code).getDisplayCountry(locale).ifBlank { code }
+
+    /** Every country with a built-in line, sorted by name in the person's language. */
+    fun countries(locale: java.util.Locale = java.util.Locale.getDefault()): List<String> =
+        table.keys.sortedBy { countryName(it, locale) }
+
     /**
      * @param region ISO code from the SIM/network or locale, or a user-chosen one.
      * @param override the user's own line, which always wins.

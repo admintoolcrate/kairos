@@ -88,6 +88,15 @@ class PanicSafetyTest {
         compose.onNodeWithText("One breath at a time. That's all I need to do right now.").assertExists()
     }
 
+    @Test fun `call page shows the line for the country the person chose`() {
+        kotlinx.coroutines.runBlocking { prefs.update { it.copy(regionOverride = "AU") } }
+        launch()
+        compose.onNodeWithText("Call").performClick()
+        compose.settle()
+        compose.onNode(hasText("Lifeline", substring = true)).assertExists()
+        compose.onNode(hasText("Emergency services · 000", substring = true)).assertExists()
+    }
+
     @Test fun `check-in afterwards can be skipped and then panic help closes`() {
         var activity: PanicActivity? = null
         launch().onActivity { activity = it }

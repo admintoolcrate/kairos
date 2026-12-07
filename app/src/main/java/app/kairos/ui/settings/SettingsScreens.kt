@@ -42,6 +42,7 @@ import app.kairos.entry.KairosTileService
 import app.kairos.entry.KairosWidgetReceiver
 import app.kairos.lock.AppLock
 import app.kairos.lock.PinHasher
+import app.kairos.ui.components.CountryPicker
 import app.kairos.ui.components.PaperCard
 import app.kairos.ui.components.PrimaryButton
 import app.kairos.ui.components.QuietButton
@@ -178,10 +179,9 @@ fun CrisisScreen(vm: SettingsViewModel, onBack: () -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val crisis by vm.crisis.collectAsStateWithLifecycle()
     val settings = s ?: return
-    var region by rememberSaveable(settings.regionOverride) { mutableStateOf(settings.regionOverride) }
     var lineName by rememberSaveable(settings.crisisName) { mutableStateOf(settings.crisisName) }
     var number by rememberSaveable(settings.crisisNumber) { mutableStateOf(settings.crisisNumber) }
-    val builtIn = CrisisLines.resolve(region.ifBlank { vm.detectedRegion })
+    val builtIn = CrisisLines.resolve(settings.regionOverride.ifBlank { vm.detectedRegion })
     SettingsPage("Support line", onBack) {
         Body("A free support line shown on the Call page, next to the people you trust.")
         PaperCard {
@@ -197,12 +197,15 @@ fun CrisisScreen(vm: SettingsViewModel, onBack: () -> Unit) {
             )
         }
         Body("Built-in numbers can change. Please check the line works where you live, or add your own.")
-        SectionTitle("Region")
-        OutlinedTextField(
-            region, { region = it.filter { c -> c.isLetter() }.take(2).uppercase() }, Modifier.fillMaxWidth(),
-            label = { Text("Two-letter country code") },
-            supportingText = { Text("Leave empty to use your phone's region (${vm.detectedRegion ?: "unknown"}).") },
-            singleLine = true,
+        SectionTitle("Where you are")
+        Body("Kairos doesn't use your location. It starts from your phone's network or SIM country; choose here to set it yourself.")
+        if (settings.regionOverride.isNotBlank()) {
+            QuietButton("Use my phone's country (${vm.detectedRegion?.let { CrisisLines.countryName(it) } ?: "unknown"})", { vm.update { it.copy(regionOverride = "") } })
+        }
+        CountryPicker(
+            selected = settings.regionOverride.ifBlank { vm.detectedRegion },
+            detected = vm.detectedRegion,
+            onSelect = { code -> vm.update { it.copy(regionOverride = code) } },
         )
         SectionTitle("Your own line")
         Body("Optional. This replaces the built-in line${builtIn.line?.let { " (${it.name})" } ?: ""}.")
@@ -211,7 +214,7 @@ fun CrisisScreen(vm: SettingsViewModel, onBack: () -> Unit) {
             number, { number = it }, Modifier.fillMaxWidth(), label = { Text("Number") }, singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
         )
-        PrimaryButton("Save", { vm.update { it.copy(regionOverride = region, crisisName = lineName.trim(), crisisNumber = number.trim()) } })
+        PrimaryButton("Save", { vm.update { it.copy(crisisName = lineName.trim(), crisisNumber = number.trim()) } })
         QuietButton("Use the built-in line", {
             lineName = ""; number = ""
             vm.update { it.copy(crisisName = "", crisisNumber = "") }

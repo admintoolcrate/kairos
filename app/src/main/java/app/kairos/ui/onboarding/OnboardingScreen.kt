@@ -14,11 +14,23 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import app.kairos.data.Defaults
+import app.kairos.data.Prefs
+import app.kairos.data.RegionDetector
+import app.kairos.engine.CrisisLines
+import app.kairos.ui.components.CountryLinePreview
+import app.kairos.ui.components.CountryPicker
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 import app.kairos.ui.components.Heading
 import app.kairos.ui.components.LinkButton
 import app.kairos.ui.components.PaperCard
@@ -26,9 +38,19 @@ import app.kairos.ui.components.PrimaryButton
 import app.kairos.ui.components.QuietButton
 import app.kairos.ui.settings.SettingsRoutes
 
-/** Three short pages. The disclaimer can't be skipped; the setup page can. */
+@HiltViewModel
+class OnboardingViewModel @Inject constructor(private val prefs: Prefs, private val regions: RegionDetector) : ViewModel() {
+    val detected: String? = regions.detect()
+    fun saveCountry(code: String) = viewModelScope.launch { prefs.update { it.copy(regionOverride = code) } }
+}
+
+/**
+ * Four short pages: welcome, the disclaimer (can't be skipped), where you are (for the right
+ * support line and emergency number; skippable), and optional setup.
+ */
 @Composable
-fun OnboardingScreen(onDone: () -> Unit, onSetUp: (String) -> Unit) {
+fun OnboardingScreen(onDone: () -> Unit, onSetUp: (String) -> Unit, vm: OnboardingViewModel = hiltViewModel()) {
+    var country by rememberSaveable { mutableStateOf(vm.detected?.takeIf { it in CrisisLines.table }) }
     var page by rememberSaveable { mutableIntStateOf(0) }
     Column(
         Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -59,6 +81,18 @@ fun OnboardingScreen(onDone: () -> Unit, onSetUp: (String) -> Unit) {
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 PrimaryButton("I understand", { page = 2 })
+            }
+            2 -> {
+                Heading("Where are you?", style = MaterialTheme.typography.displaySmall)
+                Text(
+                    "So the Call page shows the right support line and emergency number. " +
+                        "Kairos doesn't use your location, and this stays on your phone.",
+                    style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                CountryLinePreview(country)
+                PrimaryButton("Continue", { country?.let(vm::saveCountry); page = 3 })
+                LinkButton("Skip for now", { page = 3 })
+                CountryPicker(selected = country, detected = vm.detected, onSelect = { country = it })
             }
             else -> {
                 Heading("Make it yours", style = MaterialTheme.typography.displaySmall)
