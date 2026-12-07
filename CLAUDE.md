@@ -100,6 +100,8 @@ Inter for everything else, 24 dp cards and pill buttons, hairline dividers. Font
   (panic never locked, no breath hold, check-in skippable, settings locked, urge flow).
   The Compose clock is manual (`mainClock.autoAdvance = false`) because the breathing
   guide animates forever; use `settle()` from `ui/Harness.kt` after each action.
+  Never use `performScrollTo()` there: it waits for frames that never come and hangs the run.
+  Click an off-screen row with `performSemanticsAction(SemanticsActions.OnClick)` instead.
 - After visual changes, draw and look at the screens (light, dark, 2x font):
   `./gradlew testDebugUnitTest -Pscreenshots=true --tests 'app.kairos.screenshots.*'`
   → `app/build/screenshots/`.

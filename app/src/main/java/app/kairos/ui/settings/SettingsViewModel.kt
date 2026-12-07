@@ -1,7 +1,5 @@
 package app.kairos.ui.settings
 
-import android.content.Context
-import android.telephony.TelephonyManager
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.kairos.data.CardEntity
@@ -10,23 +8,22 @@ import app.kairos.data.ContactEntity
 import app.kairos.data.ContactRepository
 import app.kairos.data.LockSecrets
 import app.kairos.data.Prefs
+import app.kairos.data.RegionDetector
 import app.kairos.data.Settings
 import app.kairos.engine.CrisisContacts
 import app.kairos.engine.CrisisLines
 import app.kairos.lock.AppLock
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.util.Locale
 import javax.inject.Inject
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
-    @ApplicationContext private val context: Context,
+    private val regions: RegionDetector,
     private val prefs: Prefs,
     private val cardRepo: CardRepository,
     private val contactRepo: ContactRepository,
@@ -37,17 +34,10 @@ class SettingsViewModel @Inject constructor(
     val cards: StateFlow<List<CardEntity>> = cardRepo.cards.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val contacts: StateFlow<List<ContactEntity>> = contactRepo.contacts.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    val detectedRegion: String? get() {
-        val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
-        return listOfNotNull(
-            runCatching { tm?.networkCountryIso }.getOrNull(),
-            runCatching { tm?.simCountryIso }.getOrNull(),
-            Locale.getDefault().country,
-        ).firstOrNull { it.length == 2 }?.uppercase()
-    }
+    val detectedRegion: String? get() = regions.detect()
 
     val crisis: StateFlow<CrisisContacts?> = prefs.settings
-        .map { CrisisLines.resolve(it.regionOverride.ifBlank { detectedRegion }, it.crisisOverride) }
+        .map { CrisisLines.resolve(regions.effective(it), it.crisisOverride) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun update(change: (Settings) -> Settings) = viewModelScope.launch { prefs.update(change) }

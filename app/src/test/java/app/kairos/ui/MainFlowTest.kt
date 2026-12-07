@@ -7,8 +7,11 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -17,6 +20,8 @@ import app.kairos.data.Prefs
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -57,7 +62,31 @@ class MainFlowTest {
         compose.onAllNodesWithText("Skip for now").assertCountEquals(0)
         compose.onNodeWithText("I understand").performClick()
         compose.settle()
+        compose.onNodeWithText("Make it yours").assertDoesNotExist()
+    }
+
+    @Test fun `onboarding asks where you are and remembers it for the Call page`() {
+        launch()
+        compose.onNodeWithText("Next").performClick(); compose.settle()
+        compose.onNodeWithText("I understand").performClick(); compose.settle()
+        compose.onNodeWithText("Where are you?").assertExists()
+        compose.onNode(hasText("doesn't use your location", substring = true)).assertExists()
+        // performScrollTo would wait forever on the manual test clock; use the row's click action.
+        compose.onNodeWithTag("country-GB").performSemanticsAction(SemanticsActions.OnClick); compose.settle()
+        compose.onNode(hasText("Samaritans", substring = true)).assertExists()
+        compose.onNode(hasText("Emergency services: 999", substring = true)).assertExists()
+        compose.onNodeWithText("Continue").performClick(); compose.settle()
         compose.onNodeWithText("Make it yours").assertExists()
+        assertEquals("GB", runBlocking { prefs.current().regionOverride })
+    }
+
+    @Test fun `skipping the country question keeps the phone's country`() {
+        launch()
+        compose.onNodeWithText("Next").performClick(); compose.settle()
+        compose.onNodeWithText("I understand").performClick(); compose.settle()
+        compose.onNodeWithText("Skip for now").performClick(); compose.settle()
+        compose.onNodeWithText("Make it yours").assertExists()
+        assertEquals("", runBlocking { prefs.current().regionOverride })
     }
 
     @Test fun `app lock guards settings but never home or urge mode`() {
