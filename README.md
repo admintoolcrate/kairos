@@ -39,9 +39,10 @@ See `CLAUDE.md` for conventions.
 
 ## The family
 
-Kairos is one of four quiet, private Android apps from [ToolCrate](https://toolcrate.cc/other-crates.html),
+Kairos is one of five quiet, private Android apps from [ToolCrate](https://toolcrate.cc/other-crates.html),
 with the same look and the same promise: free, no ads, no accounts. The others:
 
-- [Stagira](https://stagira.toolcrate.cc), a quiet habit tracker
-- [Lyceum](https://lyceum.toolcrate.cc), a daily reflection journal
-- [Telos](https://telos.toolcrate.cc), a task manager and goal tracker
+- [Stagira](https://stagira.toolcrate.cc), a habit tracker
+- [Lyceum](https://lyceum.toolcrate.cc), a daily journal
+- [Telos](https://telos.toolcrate.cc), tasks and goals
+- [Galene](https://galene.toolcrate.cc), a noise machine for focus and sleep
