@@ -71,8 +71,8 @@ AGP 8.11, Gradle 8.14, compile/target SDK 36, **min SDK 26**. Versions live in
 - `ui/` — theme and feature screens (home, urge, checkin, onboarding, settings, history).
 
 ## Look
-Kairos follows the ToolCrate family look shared with Stagira, Lyceum and Telos:
-**read `docs/family-look.md`** (the same file in all four repos; change it in all four).
+Kairos follows the ToolCrate family look shared with Stagira, Lyceum, Telos and Galene:
+**read `docs/family-look.md`** (the same file in all five repos; change it in all five).
 In short: Mono palette (`ui/theme/Color.kt`: black on white, true black at night, no red),
 EB Garamond only for display moments (name, timer, panic text, passages, `ScreenTitle`),
 Inter for everything else, 24 dp cards and pill buttons, hairline dividers. Fonts are OFL
@@ -136,6 +136,6 @@ Inter for everything else, 24 dp cards and pill buttons, hairline dividers. Font
   verified passages; no claims the app doesn't back up.
 - The site obeys the same safety rules as the app: no medical claims, no promises that a feeling
   will pass, no red, no exclamation marks, and the self-help disclaimer stays on the home page.
-- `docs/assets/site.css`, `site.js` and `_layouts/default.html` are the same in Lyceum, Telos and
-  Kairos; change them in all three. Preview: `cd docs && jekyll build` (or `jekyll serve`), then
+- `docs/assets/site.css`, `site.js` and `_layouts/default.html` are the same in Lyceum, Telos,
+  Kairos and Galene; change them in all four. Preview: `cd docs && jekyll build` (or `jekyll serve`), then
   look at the home page in light, dark and at phone width.
