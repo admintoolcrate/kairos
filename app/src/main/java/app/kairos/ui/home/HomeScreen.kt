@@ -1,5 +1,6 @@
 package app.kairos.ui.home
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -80,6 +81,7 @@ fun HomeScreen(
     ) {
         Spacer(Modifier.height(24.dp))
         Text("Kairos", style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.onBackground)
+        app.kairos.ui.components.AccentRule(Modifier.width(28.dp), strong = true)
         Text(
             "What's here right now?",
             style = MaterialTheme.typography.titleLarge,

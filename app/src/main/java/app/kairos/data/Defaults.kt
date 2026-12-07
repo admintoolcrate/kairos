@@ -4,18 +4,18 @@ package app.kairos.data
  * Built-in wording. Plain, calm, and free of medical claims or promises.
  *
  * Kairos never tells someone what they are experiencing ("this is a panic attack")
- * or that they are safe: it can't know either. The built-in cards are written in the
- * person's own voice, about breathing, noticing and waiting. People are encouraged to
- * replace them with their own words, which may say whatever they choose.
+ * or that they are safe: it can't know either. The built-in cards are plain, second-person
+ * prompts about breathing, noticing and waiting: no affirmations, nothing to believe.
+ * People can replace them with their own words, which may say whatever they choose.
  */
 object Defaults {
     val reassuranceCards = listOf(
-        "One breath at a time. That's all I need to do right now.",
-        "I don't have to fight this feeling. I can let it rise and fall.",
-        "Breathe out slowly. Nothing needs to happen right now.",
-        "I can feel my feet on the floor and the air on my skin.",
-        "Feelings come and go. I can wait and watch this one.",
-        "This is hard, and I'm doing my best.",
+        "Breathe out slowly. Longer out than in.",
+        "You don't have to do anything right now.",
+        "Feel your feet on the floor.",
+        "Let your shoulders drop.",
+        "Name one thing you can see. Then another.",
+        "You can call someone. You don't have to explain.",
     )
 
     val distractions = listOf(

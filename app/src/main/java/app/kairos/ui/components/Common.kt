@@ -100,3 +100,15 @@ fun PaperCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) { Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content) }
 }
+
+/**
+ * An accent line (docs/family-look.md, "Accent lines"): under a screen's title, above a section's
+ * name. Teal by day, aqua at night; dividers between items stay hairlines.
+ */
+@Composable
+fun AccentRule(modifier: Modifier = Modifier, strong: Boolean = false) =
+    androidx.compose.material3.HorizontalDivider(
+        modifier,
+        thickness = if (strong) 1.5.dp else 0.75.dp,
+        color = MaterialTheme.colorScheme.primary.copy(alpha = if (strong) 1f else 0.6f),
+    )

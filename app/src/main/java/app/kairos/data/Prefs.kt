@@ -29,6 +29,8 @@ data class Settings(
     val haptics: Boolean = true,
     val motion: MotionPref = MotionPref.System,
     val theme: ThemeMode = ThemeMode.System,
+    /** How see-through the widget's background is, 0 to 100 percent, in steps of 10. */
+    val widgetTransparency: Int = 0,
     val crisisName: String = "",
     val crisisNumber: String = "",
     val regionOverride: String = "",
@@ -57,6 +59,7 @@ class Prefs @Inject constructor(private val store: DataStore<Preferences>) {
         val haptics = booleanPreferencesKey("haptics")
         val motion = stringPreferencesKey("motion")
         val theme = stringPreferencesKey("theme")
+        val widgetTransparency = intPreferencesKey("widgetTransparency")
         val crisisName = stringPreferencesKey("crisisName")
         val crisisNumber = stringPreferencesKey("crisisNumber")
         val region = stringPreferencesKey("region")
@@ -93,6 +96,7 @@ class Prefs @Inject constructor(private val store: DataStore<Preferences>) {
             p[K.haptics] = s.haptics
             p[K.motion] = s.motion.name
             p[K.theme] = s.theme.name
+            p[K.widgetTransparency] = s.widgetTransparency.coerceIn(0, 100)
             p[K.crisisName] = s.crisisName
             p[K.crisisNumber] = s.crisisNumber
             p[K.region] = s.regionOverride
@@ -121,6 +125,7 @@ class Prefs @Inject constructor(private val store: DataStore<Preferences>) {
         haptics = this[K.haptics] ?: true,
         motion = enumOr(this[K.motion], MotionPref.System),
         theme = enumOr(this[K.theme], ThemeMode.System),
+        widgetTransparency = (this[K.widgetTransparency] ?: 0).coerceIn(0, 100),
         crisisName = this[K.crisisName] ?: "",
         crisisNumber = this[K.crisisNumber] ?: "",
         regionOverride = this[K.region] ?: "",

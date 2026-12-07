@@ -52,6 +52,22 @@ class CrisisLinesTest {
         }
     }
 
+    @Test fun `countries are named in the person's language and sorted by name`() {
+        val en = java.util.Locale.UK
+        assertEquals("United Kingdom", CrisisLines.countryName("GB", en))
+        val names = CrisisLines.countries(en).map { CrisisLines.countryName(it, en) }
+        assertEquals(names.sorted(), names)
+        assertEquals(CrisisLines.table.size, names.size)
+        assertEquals("Deutschland", CrisisLines.countryName("DE", java.util.Locale.GERMAN))
+    }
+
+    @Test fun `somewhere else falls back to 112 and asks for a line`() {
+        val r = CrisisLines.resolve(CrisisLines.ELSEWHERE)
+        assertFalse(r.known)
+        assertEquals("112", r.emergencyNumber)
+        assertFalse(CrisisLines.ELSEWHERE in CrisisLines.table)
+    }
+
     @Test fun `dialable strips spaces and keeps a leading plus`() {
         assertEquals("116123", CrisisLines.dialable("116 123"))
         assertEquals("+442079460000", CrisisLines.dialable(" +44 (20) 7946-0000"))
