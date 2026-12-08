@@ -317,6 +317,9 @@ fun LookScreen(vm: SettingsViewModel, onBack: () -> Unit) {
             vm.update { it.copy(theme = t) }
             scope.launch { KairosWidget.refresh(context) }
         }
+        SwitchRow("Cover on opening", "Open on Kairos's cover for a moment when you start it from your home screen. Panic help never waits for it.", settings.coverAtStart) { on ->
+            vm.update { it.copy(coverAtStart = on) }
+        }
         SectionTitle("Widget transparency")
         WidgetTransparency(settings.widgetTransparency) { v ->
             vm.update { it.copy(widgetTransparency = v) }
