@@ -93,6 +93,7 @@ In short: palette in `ui/theme/Color.kt` (black on white, true black at night, t
 EB Garamond only for display moments (name, timer, panic text, passages, `ScreenTitle`),
 Inter for everything else, 24 dp cards and pill buttons, hairline dividers. Fonts are OFL
 (licences in `third_party/`). Play icon and feature graphic come from `tools/family_graphics.py`.
+Kairos draws them in its cover colours: add `0F2628 8FD3D3` (cloth, foil) after the usual arguments.
 
 ## Workflow
 - Before every commit: `./gradlew assembleDebug testDebugUnitTest` must pass.

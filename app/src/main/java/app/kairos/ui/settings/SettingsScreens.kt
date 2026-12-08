@@ -94,16 +94,28 @@ fun SettingsIndex(vm: SettingsViewModel, onBack: () -> Unit, go: (String) -> Uni
     val settings = s ?: return
     SettingsPage("Settings", onBack) {
         Body("Set these up while you feel steady, so they're ready when you need them.")
-        NavRow("Your words", "${cards.size} reassurance cards", { go(SettingsRoutes.Cards) })
+        // The family's shared order (docs/family-look.md, "Settings"): Appearance, the app's own
+        // sections, Reminders (Kairos has none), Privacy, Your data, About.
+        GroupTitle("Appearance")
+        NavRow("Theme and widget", "${settings.theme.label()}, widget ${settings.widgetTransparency} % see-through", { go(SettingsRoutes.Look) })
+        GroupTitle("Breathing")
+        NavRow("Pace, taps and still circle", "In ${settings.inhaleSeconds}, out ${settings.exhaleSeconds}" + if (settings.haptics) ", gentle taps" else "", { go(SettingsRoutes.Breathing) })
+        GroupTitle("Panic help")
+        NavRow("Your words", "${cards.size} cards", { go(SettingsRoutes.Cards) })
         NavRow("People to call", if (contacts.isEmpty()) "No one yet" else contacts.joinToString { it.name }, { go(SettingsRoutes.Contacts) })
-        NavRow("Support line", crisis?.line?.let { "${it.name}, ${it.number}" } ?: "Not set for your region", { go(SettingsRoutes.Crisis) })
-        NavRow("Breathing", "In ${settings.inhaleSeconds}, out ${settings.exhaleSeconds}" + if (settings.haptics) ", gentle taps" else "", { go(SettingsRoutes.Breathing) })
-        NavRow("Urge mode", "${settings.urgeMinutes} minutes, ${settings.distractions.size} things to do", { go(SettingsRoutes.Urge) })
-        NavRow("Appearance", "${settings.theme.label()}, widget ${settings.widgetTransparency} % see-through", { go(SettingsRoutes.Look) })
+        NavRow("Support line", crisis?.line?.let { "${it.name}, ${it.number}" } ?: "Not set for your country", { go(SettingsRoutes.Crisis) })
         NavRow("Getting here fast", "Quick Settings tile, widget, lock screen", { go(SettingsRoutes.Access) })
-        NavRow("App lock", if (secrets?.enabled == true) "On for history and settings" else "Off", { go(SettingsRoutes.Lock) })
-        if (showBackup) NavRow("Backup", "Export, import, Google Drive", { go(SettingsRoutes.Backup) })
+        GroupTitle("Urges")
+        NavRow("Urge mode", "${settings.urgeMinutes} minutes, ${settings.distractions.size} things to do", { go(SettingsRoutes.Urge) })
         if (showStagira) NavRow("Stagira", if (settings.stagira) "Offer to record urges" else "Off", { go(SettingsRoutes.Stagira) })
+        GroupTitle("Privacy")
+        NavRow("App lock", if (secrets?.enabled == true) "On for history and settings" else "Off", { go(SettingsRoutes.Lock) })
+        Body("No ads, no accounts. Everything stays on your phone.")
+        if (showBackup) {
+            GroupTitle("Your data")
+            NavRow("Export, import and backup", "A file, or your own Google Drive, encrypted", { go(SettingsRoutes.Backup) })
+        }
+        GroupTitle("About")
         NavRow("About and disclaimer", "Kairos is a self-help tool, not medical care", { go(SettingsRoutes.About) })
     }
 }
@@ -304,6 +316,9 @@ fun LookScreen(vm: SettingsViewModel, onBack: () -> Unit) {
         ChoiceRow(listOf(ThemeMode.Light to "Light", ThemeMode.Dark to "Dark"), shown) { t ->
             vm.update { it.copy(theme = t) }
             scope.launch { KairosWidget.refresh(context) }
+        }
+        SwitchRow("Cover on opening", "Open on Kairos's cover for a moment when you start it from your home screen. Panic help never waits for it.", settings.coverAtStart) { on ->
+            vm.update { it.copy(coverAtStart = on) }
         }
         SectionTitle("Widget transparency")
         WidgetTransparency(settings.widgetTransparency) { v ->
