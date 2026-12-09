@@ -21,7 +21,7 @@ out 6 by default; never a hold) with four pages, no menus:
 | Breathe | The breathing circle (still circle and words only with reduced motion) |
 | Ground | 5-4-3-2-1: name things you can see, hear, feel… with "Can't find one, move on" |
 | Words | The person's own cards, or the built-in ones (`Defaults.reassuranceCards`) |
-| Call | People to call, the support line for their country, and emergency services; each opens the dialer |
+| Call | People to call, the support line for their country (and language, in Belgium and Switzerland; see [support-lines.md](support-lines.md)), and emergency services; each opens the dialer |
 
 "I'm okay now" leaves, with the same optional check-in.
 

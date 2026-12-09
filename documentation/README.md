@@ -8,6 +8,7 @@ The maintainer's handbook for the Kairos app and its website, kept in step with 
 | [app/overview.md](app/overview.md) | What Kairos does, every screen, and every way in |
 | [app/settings.md](app/settings.md) | Every setting: where it lives, its default, where it's stored, whether it's exported |
 | [app/architecture.md](app/architecture.md) | Packages, startup, panic help, the app lock, data flow |
+| [app/support-lines.md](app/support-lines.md) | The built-in support lines: last check, sources, hours, open questions |
 | [app/data-and-privacy.md](app/data-and-privacy.md) | What is stored, exported, backed up and sent, and what never is |
 | [app/building-and-testing.md](app/building-and-testing.md) | Build, tests, screenshots, CI, and the cloud environment |
 | [website.md](website.md) | kairos.toolcrate.cc: pages, config, deploy, and the rules it follows |
@@ -25,6 +26,7 @@ Update these pages **in the same change** as the code or site change they descri
 - Anything stored, exported, backed up or sent → `app/data-and-privacy.md` (and the privacy policy
   and Data safety drafts in `docs/play-store/`).
 - A new package, a change to startup, the lock or panic help → `app/architecture.md`.
+- A support line added, changed or rechecked → `app/support-lines.md`.
 - Build, test, CI or environment changes → `app/building-and-testing.md`.
 - Website pages, config or deploy → `website.md`.
 - Every merged change → one dated line or short paragraph in `changelog.md`.

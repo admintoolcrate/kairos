@@ -68,6 +68,23 @@ class CrisisLinesTest {
         assertFalse(CrisisLines.ELSEWHERE in CrisisLines.table)
     }
 
+    @Test fun `a country's line can follow the phone's language`() {
+        assertEquals("1813", CrisisLines.resolve("BE", language = "nl").line!!.number)
+        assertEquals("0800 32 123", CrisisLines.resolve("BE", language = "fr").line!!.number)
+        assertEquals("La Main Tendue", CrisisLines.resolve("CH", language = "fr").line!!.name)
+        assertEquals("143", CrisisLines.resolve("CH", language = "it").line!!.number)
+        assertEquals("Die Dargebotene Hand", CrisisLines.resolve("CH", language = "de").line!!.name)
+        // The person's own line still wins.
+        assertEquals("123", CrisisLines.resolve("BE", CrisisLine("Friend", "123"), language = "fr").line!!.number)
+    }
+
+    @Test fun `language lines are dialable and only for countries in the table`() {
+        CrisisLines.byLanguage.forEach { (region, lines) ->
+            assertTrue(region in CrisisLines.table)
+            lines.values.forEach { assertTrue(CrisisLines.dialable(it.number).isNotEmpty()) }
+        }
+    }
+
     @Test fun `dialable strips spaces and keeps a leading plus`() {
         assertEquals("116123", CrisisLines.dialable("116 123"))
         assertEquals("+442079460000", CrisisLines.dialable(" +44 (20) 7946-0000"))
