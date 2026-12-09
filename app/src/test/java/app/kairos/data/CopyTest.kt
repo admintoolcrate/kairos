@@ -12,7 +12,7 @@ class CopyTest {
         "panic attack", "attack", "false alarm", "you are safe", "you're safe", "i am safe", "i'm safe",
         "safe enough", "will pass", "it passes", "temporary", "harmless", "can't hurt", "cannot hurt",
         "nothing is wrong", "anxiety", "disorder", "symptom", "heart", "diagnos", "cure", "heal", "therap",
-        "clinically", "proven", "!",
+        "clinically", "proven", "!", "move on", "and fall", "wave pass", "let it pass",
     )
 
     private val builtIn = Defaults.reassuranceCards + Defaults.urgeMessages + Defaults.distractions

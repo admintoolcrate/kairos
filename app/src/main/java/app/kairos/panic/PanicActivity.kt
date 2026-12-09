@@ -16,7 +16,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import app.kairos.data.Prefs
 import app.kairos.engine.CrisisLines
+import app.kairos.lock.hideScreen
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 import app.kairos.ui.theme.KairosTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -29,6 +34,7 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class PanicActivity : ComponentActivity() {
     private val vm: PanicViewModel by viewModels()
+    @Inject lateinit var prefs: Prefs
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,6 +47,8 @@ class PanicActivity : ComponentActivity() {
         }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         enableEdgeToEdge()
+        // Cached and after the first frame: "Hide in recent apps" never delays panic help.
+        lifecycleScope.launch { prefs.hideScreen.collect { hideScreen(it) } }
         setContent {
             val settings by vm.settings.collectAsStateWithLifecycle()
             KairosTheme(settings.theme, settings.motion) {

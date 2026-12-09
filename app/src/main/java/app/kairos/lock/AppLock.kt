@@ -2,6 +2,7 @@ package app.kairos.lock
 
 import android.content.Context
 import android.os.Build
+import android.os.SystemClock
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
@@ -23,14 +24,14 @@ import javax.inject.Singleton
  * Optional lock for history, settings and backups.
  *
  * It is never consulted by panic help, urge mode, the tile, the widget or the
- * shortcuts: those must always open instantly. Unlocking lasts until Kairos
- * goes to the background (apart from trips out to a file picker or the dialer).
+ * shortcuts: those must always open instantly. Unlocking lasts until Kairos has been
+ * in the background for the chosen "Lock after" time (apart from trips out to a picker).
  */
 @Singleton
 class AppLock @Inject constructor(private val prefs: Prefs) {
     private val _unlocked = MutableStateFlow(false)
     val unlocked: StateFlow<Boolean> = _unlocked.asStateFlow()
-    private var expectingReturn = false
+    private val timer = LockTimer()
     private var backoff = PinBackoff()
     private var observing = false
 
@@ -39,13 +40,19 @@ class AppLock @Inject constructor(private val prefs: Prefs) {
         observing = true
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStop(owner: LifecycleOwner) {
-                if (expectingReturn) expectingReturn = false else _unlocked.value = false
+                if (timer.onStop(SystemClock.elapsedRealtime(), graceMillis)) _unlocked.value = false
+            }
+            override fun onStart(owner: LifecycleOwner) {
+                if (timer.onStart(SystemClock.elapsedRealtime(), graceMillis)) _unlocked.value = false
             }
         })
     }
 
+    /** How long Kairos may sit in the background before it locks again; kept from Settings. */
+    @Volatile var graceMillis: Long = 0
+
     /** Call before opening a picker or another app, so returning doesn't ask again. */
-    fun expectReturn() { expectingReturn = true }
+    fun expectReturn() = timer.expectReturn()
 
     fun unlock() { _unlocked.value = true; backoff = PinBackoff() }
 

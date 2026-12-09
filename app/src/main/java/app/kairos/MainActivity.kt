@@ -27,6 +27,8 @@ import app.kairos.data.SessionRepository
 import app.kairos.stagira.StagiraBridge
 import app.kairos.ui.urge.StagiraOffer
 import app.kairos.lock.AppLock
+import app.kairos.lock.LockTimer
+import app.kairos.lock.hideScreen
 import app.kairos.panic.PanicActivity
 import app.kairos.ui.nav.KairosNav
 import app.kairos.ui.nav.Routes
@@ -71,6 +73,7 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         lock.observeProcess()
+        lifecycleScope.launch { prefs.hideScreen.collect { hideScreen(it) } }
         if (savedInstanceState == null) {
             pending = routeFor(intent)
             launchedPlain = pending == null && intent?.getStringExtra(EXTRA_START) == null
@@ -79,6 +82,9 @@ class MainActivity : FragmentActivity() {
         setContent {
             val settings by prefs.settings.collectAsStateWithLifecycle(initialValue = null)
             val scope = rememberCoroutineScope()
+            LaunchedEffect(settings?.lockAfterMinutes) {
+                settings?.let { lock.graceMillis = LockTimer.graceMillis(it.lockAfterMinutes) }
+            }
             KairosTheme(settings?.theme ?: ThemeMode.System, settings?.motion ?: MotionPref.System) {
                 Surface(Modifier.fillMaxSize()) {
                   app.kairos.ui.components.CoverGate(

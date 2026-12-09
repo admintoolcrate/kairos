@@ -46,9 +46,14 @@ class MainFlowTest {
         compose.mainClock.autoAdvance = false
     }
 
-    private fun launch() {
+    private fun launch(): ActivityScenario<MainActivity> =
         ActivityScenario.launch<MainActivity>(Intent(ApplicationProvider.getApplicationContext(), MainActivity::class.java))
-        compose.settle()
+            .also { compose.settle() }
+
+    private fun ActivityScenario<MainActivity>.secure(): Boolean {
+        var secure = false
+        onActivity { secure = it.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0 }
+        return secure
     }
 
     @Test fun `first launch shows the disclaimer, which can't be skipped`() {
@@ -168,5 +173,40 @@ class MainFlowTest {
         compose.onNodeWithText("Skip").performClick()
         compose.settle()
         compose.onNodeWithText("It passed.").assertExists()
+    }
+
+    @Test fun `hide in recent apps blanks the switcher, and the app lock keeps it on`() {
+        prefs.skipOnboarding()
+        val scenario = launch()
+        assertEquals(false, scenario.secure())
+        compose.onNodeWithText("Settings").performClick()
+        compose.settle()
+        compose.onNodeWithText("Hide in recent apps").performSemanticsAction(SemanticsActions.OnClick)
+        compose.settle()
+        assertEquals(true, scenario.secure())
+        runBlocking { prefs.update { it.copy(hideInRecents = false) } }
+        compose.settle()
+        assertEquals(false, scenario.secure())
+
+        prefs.lockWithPin()
+        compose.settle()
+        assertEquals(true, scenario.secure())
+    }
+
+    @Test fun `with the lock on, Privacy offers Lock after and keeps recents hidden`() {
+        prefs.skipOnboarding()
+        prefs.lockWithPin()
+        launch()
+        compose.onNodeWithText("Settings").performClick()
+        compose.settle()
+        compose.onNode(hasSetTextAction()).performTextInput(TEST_PIN)
+        compose.onNodeWithText("Unlock").performClick()
+        compose.settle()
+        compose.onNodeWithText("Always on while the app lock is on.").assertExists()
+        compose.onNodeWithText("App lock").performSemanticsAction(SemanticsActions.OnClick)
+        compose.settle()
+        compose.onNodeWithText("1 minute").performSemanticsAction(SemanticsActions.OnClick)
+        compose.settle()
+        assertEquals(1, runBlocking { prefs.current() }.lockAfterMinutes)
     }
 }

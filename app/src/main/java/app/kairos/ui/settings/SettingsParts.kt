@@ -2,6 +2,8 @@ package app.kairos.ui.settings
 
 import app.kairos.ui.theme.ScreenTitle
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -96,10 +98,10 @@ fun NavRow(title: String, summary: String, onClick: () -> Unit) {
 }
 
 @Composable
-fun SwitchRow(title: String, summary: String = "", checked: Boolean, onChange: (Boolean) -> Unit) {
+fun SwitchRow(title: String, summary: String = "", checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -107,19 +109,21 @@ fun SwitchRow(title: String, summary: String = "", checked: Boolean, onChange: (
             if (summary.isNotEmpty()) Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = null)
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 fun <T> ChoiceRow(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Chips size to their words and wrap to a new line at large font sizes, never mid-word.
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { (value, label) ->
             FilterChip(
                 selected = value == selected,
                 onClick = { onSelect(value) },
-                label = { Text(label, style = MaterialTheme.typography.bodyMedium) },
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                label = { Text(label, style = MaterialTheme.typography.bodyMedium, softWrap = false) },
+                modifier = Modifier.heightIn(min = 48.dp),
                 colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer),
             )
         }

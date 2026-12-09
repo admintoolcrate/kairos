@@ -31,13 +31,13 @@ object Defaults {
 
     /** Shown one at a time during an urge countdown. */
     val urgeMessages = listOf(
-        "Urges rise, crest and fall, like a wave.",
+        "Notice where you feel it. Breathe out slowly.",
         "You don't have to act on this. You only have to wait.",
         "This feeling is strong. You don't have to do anything with it.",
         "Notice the urge. You don't have to obey it.",
         "One minute at a time is enough.",
         "Waiting is enough. You're doing it right now.",
-        "Let it be here. It will move on.",
+        "Let it be here. You can keep waiting.",
     )
 
     const val disclaimer =
