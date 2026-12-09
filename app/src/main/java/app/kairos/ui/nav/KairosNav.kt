@@ -110,7 +110,7 @@ fun KairosNav(
         settings(SettingsRoutes.Access, locked) { AccessScreen(back) }
         settings(SettingsRoutes.Lock, locked) { LockScreen(it, back) }
         settings(SettingsRoutes.Stagira, locked) { StagiraSettingsScreen(it, back) }
-        settings(SettingsRoutes.About, locked) { AboutScreen(back) }
+        settings(SettingsRoutes.About, locked) { AboutScreen(it, back) }
         settings(SettingsRoutes.Backup, locked) { BackupScreen(back) }
         extra(back, locked)
     }

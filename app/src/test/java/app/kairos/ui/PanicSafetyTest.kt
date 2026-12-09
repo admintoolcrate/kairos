@@ -50,6 +50,22 @@ class PanicSafetyTest {
         compose.onAllNodesWithText("PIN").assertCountEquals(0)
     }
 
+    @Test fun `with the lock on, panic help still opens and stays out of the app switcher`() {
+        prefs.lockWithPin()
+        val scenario = launch()
+        compose.onNodeWithText("Breathe with the circle").assertExists()
+        var secure = false
+        scenario.onActivity { secure = it.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0 }
+        assertTrue(secure)
+    }
+
+    @Test fun `panic help never waits behind the opening cover`() {
+        kotlinx.coroutines.runBlocking { prefs.update { it.copy(coverAtStart = true) } }
+        launch()
+        compose.onNodeWithText("Breathe with the circle").assertExists()
+        compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("Calm tools for hard moments", substring = true)).assertCountEquals(0)
+    }
+
     @Test fun `breathing only ever says in or out, never hold`() {
         launch()
         val seen = mutableSetOf<String>()

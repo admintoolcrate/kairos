@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Slider
@@ -61,6 +63,7 @@ import app.kairos.engine.UrgeTimer
 import app.kairos.entry.KairosTileService
 import app.kairos.entry.KairosWidgetReceiver
 import app.kairos.lock.AppLock
+import app.kairos.lock.LockTimer
 import app.kairos.lock.PinHasher
 import app.kairos.ui.components.CountryPicker
 import app.kairos.ui.components.PaperCard
@@ -109,7 +112,17 @@ fun SettingsIndex(vm: SettingsViewModel, onBack: () -> Unit, go: (String) -> Uni
         NavRow("Urge mode", "${settings.urgeMinutes} minutes, ${settings.distractions.size} things to do", { go(SettingsRoutes.Urge) })
         if (showStagira) NavRow("Stagira", if (settings.stagira) "Offer to record urges" else "Off", { go(SettingsRoutes.Stagira) })
         GroupTitle("Privacy")
-        NavRow("App lock", if (secrets?.enabled == true) "On for history and settings" else "Off", { go(SettingsRoutes.Lock) })
+        val lockOn = secrets?.enabled == true
+        NavRow("App lock", if (lockOn) "On for history and settings, ${lockAfterLabel(settings.lockAfterMinutes).lowercase()}" else "Off", { go(SettingsRoutes.Lock) })
+        SwitchRow(
+            "Hide in recent apps",
+            if (lockOn) "Always on while the app lock is on." else "Blanks Kairos in the app switcher and blocks screenshots.",
+            checked = lockOn || settings.hideInRecents,
+            enabled = !lockOn,
+        ) { on -> vm.update { it.copy(hideInRecents = on) } }
+        // The family's "Hide widgets while locked" is left out on purpose: Kairos's widget shows
+        // only its two buttons, and panic help must never be hidden.
+        Body("The widget shows only its two buttons, never anything of yours, so panic help stays one tap away.")
         Body("No ads, no accounts. Everything stays on your phone.")
         if (showBackup) {
             GroupTitle("Your data")
@@ -118,6 +131,12 @@ fun SettingsIndex(vm: SettingsViewModel, onBack: () -> Unit, go: (String) -> Uni
         GroupTitle("About")
         NavRow("About and disclaimer", "Kairos is a self-help tool, not medical care", { go(SettingsRoutes.About) })
     }
+}
+
+private fun lockAfterLabel(minutes: Int) = when (minutes) {
+    0 -> "Locks straight away"
+    1 -> "Locks after 1 minute"
+    else -> "Locks after $minutes minutes"
 }
 
 private fun ThemeMode.label() = when (this) { ThemeMode.System -> "Follows the phone"; ThemeMode.Light -> "Light"; ThemeMode.Dark -> "Dark" }
@@ -374,12 +393,19 @@ fun LockScreen(vm: SettingsViewModel, onBack: () -> Unit) {
     var confirm by rememberSaveable { mutableStateOf("") }
     var note by rememberSaveable { mutableStateOf<String?>(null) }
     val enabled = secrets?.enabled == true
+    val settings by vm.settings.collectAsStateWithLifecycle()
     val bioAvailable = AppLock.biometricAvailable(context)
     SettingsPage("App lock", onBack) {
         Body("Locks your history, settings and backups behind a PIN" + (if (bioAvailable) " or your fingerprint or face" else "") + ".")
         Body("Panic help and urge mode are never locked. They always open straight away, even from the lock screen.", muted = false)
         if (enabled) {
             if (bioAvailable) SwitchRow("Unlock with fingerprint or face", "", secrets?.biometric == true) { vm.setBiometric(it) }
+            SectionTitle("Lock after")
+            Body("How long Kairos can be in the background before it asks again.")
+            ChoiceRow(
+                LockTimer.CHOICES_MINUTES.map { it to if (it == 0) "Immediately" else if (it == 1) "1 minute" else "$it minutes" },
+                settings?.lockAfterMinutes ?: 0,
+            ) { m -> vm.update { it.copy(lockAfterMinutes = m) } }
             QuietButton("Turn app lock off", vm::lockOff)
             SectionTitle("Change PIN")
         } else {
@@ -407,18 +433,72 @@ fun LockScreen(vm: SettingsViewModel, onBack: () -> Unit) {
 }
 
 @Composable
-fun AboutScreen(onBack: () -> Unit) {
+fun AboutScreen(vm: SettingsViewModel, onBack: () -> Unit) {
+    val context = LocalContext.current
+    val open: (String) -> Unit = { url ->
+        vm.lock.expectReturn()
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    }
     SettingsPage("About Kairos", onBack) {
         PaperCard {
             Text("Please read", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
             Text(Defaults.disclaimer, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
         }
-        Body("Kairos is free. It has no ads, no accounts and no analytics. Everything stays on this phone unless you turn on the encrypted Google Drive backup, which goes only to your own Drive.")
-        Body("Kairos (καιρός) is the Greek word for the right moment: the moment to pause, breathe, and let a wave pass.")
+        Body("Kairos (καιρός) is the Greek word for the right moment: the moment to pause and breathe.")
+        Body("Version ${BuildConfig.VERSION_NAME}")
+        SectionTitle("What leaves this phone")
+        Body("Nothing, unless you turn on the backup to your own Google Drive, encrypted with your passphrase. No ads, no accounts, no analytics.")
+        NavRow("Privacy policy", "kairos.toolcrate.cc/privacy", { open(About.PRIVACY) })
+        SectionTitle("Source code")
+        NavRow("Kairos on GitHub", "Every line of the app, open to read", { open(About.SOURCE) })
         SectionTitle("Licences")
         Body("EB Garamond and Inter are used under the SIL Open Font License 1.1.")
-        Body("Version ${BuildConfig.VERSION_NAME}")
+        SectionTitle("Support us")
+        Body("Kairos is free, with no ads, and it stays that way. If it helps you and you'd like to, you can leave a tip.")
+        NavRow("Ko-fi", "ko-fi.com/toolcratetips", { open(About.KOFI) })
+        SectionTitle("The family")
+        Body("Other quiet, private tools from ToolCrate.")
+        About.family.forEach { app ->
+            FamilyRow(app) { open(app.url) }
+        }
     }
+}
+
+/** Links and the other four apps, as on the website (docs/_config.yml). */
+object About {
+    const val PRIVACY = "https://kairos.toolcrate.cc/privacy/"
+    const val SOURCE = "https://github.com/admintoolcrate/kairos"
+    const val KOFI = "https://ko-fi.com/toolcratetips"
+
+    data class FamilyApp(val name: String, val line: String, val url: String, val mark: Int)
+
+    val family = listOf(
+        FamilyApp("Stagira", "A habit tracker. Count the days you keep.", "https://stagira.toolcrate.cc", R.drawable.family_stagira),
+        FamilyApp("Lyceum", "A daily journal. One quiet page a day.", "https://lyceum.toolcrate.cc", R.drawable.family_lyceum),
+        FamilyApp("Telos", "Tasks and goals. Tasks with a reason.", "https://telos.toolcrate.cc", R.drawable.family_telos),
+        FamilyApp("Galene", "A noise machine for focus and sleep.", "https://galene.toolcrate.cc", R.drawable.family_galene),
+    )
+}
+
+@Composable
+private fun FamilyRow(app: About.FamilyApp, onClick: () -> Unit) {
+    androidx.compose.material3.Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+        color = MaterialTheme.colorScheme.background,
+    ) {
+        Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.foundation.Image(
+                androidx.compose.ui.res.painterResource(app.mark), contentDescription = null,
+                modifier = Modifier.size(40.dp),
+            )
+            Column(Modifier.padding(start = 16.dp)) {
+                Text(app.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
+                Text(app.line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+    androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 @Composable

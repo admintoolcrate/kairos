@@ -7,6 +7,9 @@ import android.graphics.Canvas
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
+import app.kairos.ui.lockWithPin
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import app.kairos.MainActivity
@@ -109,4 +112,25 @@ class Screenshots {
         tap("Settings"); shoot(s, "settings-1-index")
         tap("Your words"); shoot(s, "settings-2-cards")
     }
+
+    /** Privacy, App lock and About, drawn on a tall window so the whole page fits. */
+    private fun privacySet(prefix: String) {
+        prefs.skipOnboarding()
+        prefs.lockWithPin()
+        val s = main()
+        tap("Settings")
+        compose.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput(app.kairos.ui.TEST_PIN)
+        tap("Unlock"); shoot(s, "$prefix-1-index")
+        open("App lock"); shoot(s, "$prefix-2-lock")
+        tap("Back")
+        open("About and disclaimer"); shoot(s, "$prefix-3-about")
+    }
+
+    private fun open(text: String) {
+        compose.onNodeWithText(text).performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); compose.settle()
+    }
+
+    @Config(qualifiers = "w393dp-h2400dp-xxhdpi") @Test fun privacy_light() = privacySet("privacy-light")
+    @Config(qualifiers = "w393dp-h2400dp-night-xxhdpi") @Test fun privacy_dark() = privacySet("privacy-dark")
+    @Config(qualifiers = "w393dp-h4000dp-xxhdpi", fontScale = 2f) @Test fun privacy_big() = privacySet("privacy-big")
 }

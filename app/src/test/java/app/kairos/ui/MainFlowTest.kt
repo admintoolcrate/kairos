@@ -46,9 +46,14 @@ class MainFlowTest {
         compose.mainClock.autoAdvance = false
     }
 
-    private fun launch() {
+    private fun launch(): ActivityScenario<MainActivity> =
         ActivityScenario.launch<MainActivity>(Intent(ApplicationProvider.getApplicationContext(), MainActivity::class.java))
-        compose.settle()
+            .also { compose.settle() }
+
+    private fun ActivityScenario<MainActivity>.secure(): Boolean {
+        var secure = false
+        onActivity { secure = it.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0 }
+        return secure
     }
 
     @Test fun `first launch shows the disclaimer, which can't be skipped`() {
@@ -87,6 +92,30 @@ class MainFlowTest {
         compose.onNodeWithText("Skip for now").performClick(); compose.settle()
         compose.onNodeWithText("Make it yours").assertExists()
         assertEquals("", runBlocking { prefs.current().regionOverride })
+    }
+
+    @Test fun `an urge shortcut skips the opening cover`() {
+        prefs.skipOnboarding()
+        kotlinx.coroutines.runBlocking { prefs.update { it.copy(coverAtStart = true) } }
+        ActivityScenario.launch<MainActivity>(MainActivity.urgeIntent(ApplicationProvider.getApplicationContext(), 10))
+        compose.settle()
+        compose.onNodeWithText("Riding it out").assertExists()
+        compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("Calm tools for hard moments", substring = true)).assertCountEquals(0)
+    }
+
+    @Test fun `from the launcher the cover shows only when asked for, and a tap opens Kairos`() {
+        prefs.skipOnboarding()
+        kotlinx.coroutines.runBlocking { prefs.update { it.copy(coverAtStart = true) } }
+        val launcher = Intent(ApplicationProvider.getApplicationContext(), MainActivity::class.java)
+            .setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        ActivityScenario.launch<MainActivity>(launcher)
+        compose.settle()
+        val cover = androidx.compose.ui.test.hasContentDescription("Calm tools for hard moments", substring = true)
+        compose.onAllNodes(cover).assertCountEquals(1)
+        compose.onNode(cover).performSemanticsAction(SemanticsActions.OnClick)
+        compose.settle(10)
+        compose.onAllNodes(cover).assertCountEquals(0)
+        compose.onNodeWithText("What's here right now?").assertExists()
     }
 
     @Test fun `app lock guards settings but never home or urge mode`() {
@@ -144,5 +173,40 @@ class MainFlowTest {
         compose.onNodeWithText("Skip").performClick()
         compose.settle()
         compose.onNodeWithText("It passed.").assertExists()
+    }
+
+    @Test fun `hide in recent apps blanks the switcher, and the app lock keeps it on`() {
+        prefs.skipOnboarding()
+        val scenario = launch()
+        assertEquals(false, scenario.secure())
+        compose.onNodeWithText("Settings").performClick()
+        compose.settle()
+        compose.onNodeWithText("Hide in recent apps").performSemanticsAction(SemanticsActions.OnClick)
+        compose.settle()
+        assertEquals(true, scenario.secure())
+        runBlocking { prefs.update { it.copy(hideInRecents = false) } }
+        compose.settle()
+        assertEquals(false, scenario.secure())
+
+        prefs.lockWithPin()
+        compose.settle()
+        assertEquals(true, scenario.secure())
+    }
+
+    @Test fun `with the lock on, Privacy offers Lock after and keeps recents hidden`() {
+        prefs.skipOnboarding()
+        prefs.lockWithPin()
+        launch()
+        compose.onNodeWithText("Settings").performClick()
+        compose.settle()
+        compose.onNode(hasSetTextAction()).performTextInput(TEST_PIN)
+        compose.onNodeWithText("Unlock").performClick()
+        compose.settle()
+        compose.onNodeWithText("Always on while the app lock is on.").assertExists()
+        compose.onNodeWithText("App lock").performSemanticsAction(SemanticsActions.OnClick)
+        compose.settle()
+        compose.onNodeWithText("1 minute").performSemanticsAction(SemanticsActions.OnClick)
+        compose.settle()
+        assertEquals(1, runBlocking { prefs.current() }.lockAfterMinutes)
     }
 }

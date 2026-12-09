@@ -12,6 +12,7 @@ import app.kairos.engine.CrisisLine
 import app.kairos.ui.theme.MotionPref
 import app.kairos.ui.theme.ThemeMode
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
@@ -40,6 +41,10 @@ data class Settings(
     val crisisNumber: String = "",
     val regionOverride: String = "",
     val stagira: Boolean = false,
+    /** Minutes in the background before an unlocked app lock locks again: 0, 1 or 5. */
+    val lockAfterMinutes: Int = 0,
+    /** Blank the app-switcher preview and block screenshots (always on while the lock is on). */
+    val hideInRecents: Boolean = false,
     val distractions: List<String> = Defaults.distractions,
     val onboardingDone: Boolean = false,
     val driveBackup: Boolean = false,
@@ -70,6 +75,8 @@ class Prefs @Inject constructor(private val store: DataStore<Preferences>) {
         val crisisNumber = stringPreferencesKey("crisisNumber")
         val region = stringPreferencesKey("region")
         val stagira = booleanPreferencesKey("stagira")
+        val lockAfter = intPreferencesKey("lockAfter")
+        val hideInRecents = booleanPreferencesKey("hideInRecents")
         val distractions = stringPreferencesKey("distractions")
         val onboarding = booleanPreferencesKey("onboarding")
         val drive = booleanPreferencesKey("drive")
@@ -85,6 +92,10 @@ class Prefs @Inject constructor(private val store: DataStore<Preferences>) {
     val lock: Flow<LockSecrets> = store.data.map {
         LockSecrets(it[K.lockOn] ?: false, it[K.lockBio] ?: true, it[K.pinHash] ?: "", it[K.pinSalt] ?: "")
     }
+
+    /** Whether Kairos's screens should be kept out of the app switcher and screenshots. */
+    val hideScreen: Flow<Boolean> = store.data.map { (it[K.hideInRecents] ?: false) || (it[K.lockOn] ?: false) }
+        .distinctUntilChanged()
 
     suspend fun current(): Settings = settings.first()
 
@@ -108,6 +119,8 @@ class Prefs @Inject constructor(private val store: DataStore<Preferences>) {
             p[K.crisisNumber] = s.crisisNumber
             p[K.region] = s.regionOverride
             p[K.stagira] = s.stagira
+            p[K.lockAfter] = s.lockAfterMinutes.coerceIn(0, 5)
+            p[K.hideInRecents] = s.hideInRecents
             p[K.distractions] = s.distractions.joinToString(SEP)
             p[K.onboarding] = s.onboardingDone
             p[K.drive] = s.driveBackup
@@ -138,6 +151,8 @@ class Prefs @Inject constructor(private val store: DataStore<Preferences>) {
         crisisNumber = this[K.crisisNumber] ?: "",
         regionOverride = this[K.region] ?: "",
         stagira = this[K.stagira] ?: false,
+        lockAfterMinutes = (this[K.lockAfter] ?: 0).coerceIn(0, 5),
+        hideInRecents = this[K.hideInRecents] ?: false,
         distractions = this[K.distractions]?.split(SEP)?.filter { it.isNotBlank() } ?: Defaults.distractions,
         onboardingDone = this[K.onboarding] ?: false,
         driveBackup = this[K.drive] ?: false,

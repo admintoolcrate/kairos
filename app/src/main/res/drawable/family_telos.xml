@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Telos's mark, from docs/assets/family/telos.svg (the same marks as the website's family list). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp" android:height="40dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#0F0F0F" android:pathData="M27,0h54a27,27 0 0 1 27,27v54a27,27 0 0 1 -27,27h-54a27,27 0 0 1 -27,-27v-54a27,27 0 0 1 27,-27z" />
+    <path android:fillColor="#00000000" android:strokeColor="#F2F2F0" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="3.4" android:pathData="M66,33.2A24,24 0 1,0 77.5,49" />
+    <path android:fillColor="#F2F2F0" android:pathData="M54,48.5a5.5,5.5 0 1,1 0,11a5.5,5.5 0 1,1 0,-11z" />
+</vector>

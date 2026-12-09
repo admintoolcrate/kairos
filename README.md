@@ -35,4 +35,4 @@ through a server, and Stagira asks you to confirm.
 ```
 
 Needs the Android SDK (platform 36) with `sdk.dir` in `local.properties`.
-See `CLAUDE.md` for conventions.
+See `CLAUDE.md` for conventions and `documentation/` for the app and website handbook.

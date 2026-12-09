@@ -30,6 +30,7 @@ Rules for all store text: no medical claims, no diagnosis, no "treats", "cures",
 > • Optional encrypted backup to your own Google Drive
 > • Light and dark themes, large text, reduced motion and TalkBack support
 > • Optional app lock for your history and settings. Panic help is never locked.
+> • Hide Kairos in recent apps if you'd rather it stayed private
 >
 > Kairos is a self-help tool. It isn't medical care, and it can't diagnose or treat anything.
 > If you have chest pain, trouble breathing, or think you may be in danger, call your local
