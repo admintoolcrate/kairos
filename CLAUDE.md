@@ -109,6 +109,14 @@ Kairos draws them in its cover colours: add `0F2628 8FD3D3` (cloth, foil) after 
 - Commit after each milestone on branch `claude/kairos-android-architecture-ap2l0b`.
 - The SDK path comes from `local.properties` (`sdk.dir=`), which is git-ignored.
 
+## Documentation (`documentation/`)
+- The maintainer's handbook for the app and the website: overview, settings reference,
+  architecture, data and privacy, building and testing, website, changelog. `documentation/README.md`
+  says which page covers what.
+- **Update it in the same change** as the code or site change it describes, and add a dated
+  entry to `documentation/changelog.md` for every change worth merging. If a page disagrees
+  with the code, the code wins: fix the page.
+
 ## Releasing
 - Play steps, policy answers and what only the owner can do: `docs/play-store/RELEASE.md`.
   Privacy policy, Data safety and store listing drafts sit beside it; keep them true to the

@@ -31,6 +31,8 @@ ToolCrate design language) first. This page is the to-do list; update or delete 
   its two buttons and panic help must never be hidden.
 - **About:** What leaves this phone + privacy policy, source code (GitHub), licences, Support us
   (Ko-fi), The family (the other four marks as vector drawables from `docs/assets/family/`).
+- **Documentation** started in `documentation/` (app and website handbook, changelog); CLAUDE.md
+  asks for it to be updated with every change.
 - **Copy that promised it would pass** removed: About and the website FAQ now say "the moment to
   pause and breathe"; two urge messages ("…crest and fall, like a wave", "It will move on")
   replaced. `CopyTest` now bans those phrases.

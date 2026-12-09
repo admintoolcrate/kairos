@@ -1,0 +1,34 @@
+# Changelog
+
+Newest first. One entry per merged change, in plain words. Dates are when the work was committed.
+
+## 2026-12-09
+- **Privacy settings** in the family order: *Lock after* (Immediately, 1 minute, 5 minutes) and
+  *Hide in recent apps* (blanks the app switcher and blocks screenshots; always on with the app lock,
+  in panic help too). *Hide widgets while locked* deliberately left out.
+- **About** gains What leaves this phone, the privacy policy, source code, Ko-fi and The family.
+- Choice chips wrap instead of breaking words at large font sizes.
+- Copy no longer promises a feeling will pass: About and the website FAQ ("the moment to pause and
+  breathe") and two urge messages. `CopyTest` bans those phrases.
+- Website: Privacy panel mentions Lock after and hiding in recent apps. Store listing updated.
+- This documentation folder started.
+
+## 2026-12-08
+- Opening cover (off by default), never in front of panic help or a shortcut; tests for it.
+- Website: cloth bar, band and footer; softer dark mode. `STATUS.md` added.
+
+## 2026-12-07
+- Family design language: black and white with Kairos's cover colours (teal cloth, aqua foil),
+  Light/Dark theme, widget transparency, settings in the shared order.
+- Store screenshots and Play graphics in teal and aqua.
+- Onboarding asks where the person is, for the right support line and emergency number.
+- Plainer built-in cards, in the app and on the website.
+
+## 2026-11-20
+- Website at kairos.toolcrate.cc: home, privacy policy at /privacy/, delete-your-data page.
+- First family look (Mono, like Stagira).
+
+## 2026-11-19
+- The app's first milestones: urge mode, panic help, check-in, onboarding, settings, history,
+  app lock, JSON export/import, encrypted Google Drive backup, Stagira bridge, tile, widget,
+  shortcuts, accessibility pass, behaviour tests and screenshots, Play internal-testing kit.
