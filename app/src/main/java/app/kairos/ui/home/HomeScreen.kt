@@ -1,5 +1,6 @@
 package app.kairos.ui.home
 
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,7 +8,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -70,16 +73,23 @@ fun HomeScreen(
         )
     }
 
+    Column(Modifier.fillMaxSize()) {
+    // Home opens under Kairos's cover, a slim band of its cloth behind the status bar
+    // (docs/family-look.md, "The cover").
+    app.kairos.ui.components.CoverBand(app.kairos.ui.components.KairosCover)
     Column(
         Modifier
             .fillMaxSize()
-            .safeDrawingPadding()
+            .windowInsetsPadding(
+                androidx.compose.foundation.layout.WindowInsets.safeDrawing.only(
+                    androidx.compose.foundation.layout.WindowInsetsSides.Horizontal + androidx.compose.foundation.layout.WindowInsetsSides.Bottom,
+                ),
+            )
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Spacer(Modifier.height(24.dp))
-        Text("Kairos", style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.onBackground)
+        Spacer(Modifier.height(8.dp))
         Text(
             "What's here right now?",
             style = MaterialTheme.typography.titleLarge,
@@ -93,5 +103,6 @@ fun HomeScreen(
             Text("·", color = MaterialTheme.colorScheme.outline)
             LinkButton("Settings", onSettings)
         }
+    }
     }
 }

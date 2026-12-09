@@ -6,6 +6,7 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,6 +64,7 @@ class MainActivity : FragmentActivity() {
     /** A pending deep link (from the widget, tile or a shortcut) to act on once composed. */
     private var pending by mutableStateOf<String?>(null)
     private var launchedPlain = false
+    private var coverLaunch = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -72,17 +74,24 @@ class MainActivity : FragmentActivity() {
         if (savedInstanceState == null) {
             pending = routeFor(intent)
             launchedPlain = pending == null && intent?.getStringExtra(EXTRA_START) == null
+            coverLaunch = launchedPlain && app.kairos.ui.components.isLauncherStart(intent, savedInstanceState)
         }
         setContent {
             val settings by prefs.settings.collectAsStateWithLifecycle(initialValue = null)
             val scope = rememberCoroutineScope()
             KairosTheme(settings?.theme ?: ThemeMode.System, settings?.motion ?: MotionPref.System) {
                 Surface(Modifier.fillMaxSize()) {
+                  app.kairos.ui.components.CoverGate(
+                    app.kairos.ui.components.KairosCover,
+                    launched = coverLaunch,
+                    wanted = settings?.coverAtStart,
+                    page = MaterialTheme.colorScheme.background,
+                  ) {
                     // From a widget, tile or shortcut: straight to Home and on. From the launcher:
                     // wait the few ms for settings, so a first run opens on the welcome, not Home.
                     val start = when {
                         !launchedPlain -> Routes.Home
-                        settings == null -> return@Surface
+                        settings == null -> return@CoverGate
                         settings?.onboardingDone == false -> Routes.Onboarding
                         else -> Routes.Home
                     }
@@ -100,6 +109,7 @@ class MainActivity : FragmentActivity() {
                         pending?.let { nav.navigate(it) { launchSingleTop = true } }
                         pending = null
                     }
+                  }
                 }
             }
         }

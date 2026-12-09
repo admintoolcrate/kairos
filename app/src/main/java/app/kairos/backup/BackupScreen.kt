@@ -158,7 +158,7 @@ fun BackupScreen(onBack: () -> Unit, vm: BackupViewModel = hiltViewModel()) {
             .addOnFailureListener { withToken(null) }
     }
 
-    SettingsPage("Backup", onBack) {
+    SettingsPage("Your data", onBack) {
         Body("Your cards, contacts, settings and history. Your app-lock PIN is never included.")
         status?.let { Body(it, muted = false) }
 
