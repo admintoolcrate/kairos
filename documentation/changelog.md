@@ -2,6 +2,11 @@
 
 Newest first. One entry per merged change, in plain words. Dates are when the work was committed.
 
+## 2026-12-11
+- `docs/family-look.md` (all five apps): says Kairos leaves out *Hide widgets while locked*, and
+  documents the optional cloth and foil arguments of `tools/family_graphics.py`, now the same
+  script in all five repos.
+
 ## 2026-12-09
 - **Privacy settings** in the family order: *Lock after* (Immediately, 1 minute, 5 minutes) and
   *Hide in recent apps* (blanks the app switcher and blocks screenshots; always on with the app lock,

@@ -4,8 +4,7 @@ Read `CLAUDE.md` (conventions, safety rules, workflow) and `docs/family-look.md`
 ToolCrate design language) first. This page is the to-do list; update or delete it as work lands.
 
 ## Branches
-- **Latest work:** `claude/keen-johnson-d558ax` (9 December) builds on
-  `claude/kairos-android-architecture-ap2l0b` and adds the settings below; merge it in place of that branch.
+- **`main`** has everything, including the 9 December settings work (PR #7).
 - **Earlier work branch:** `claude/kairos-android-architecture-ap2l0b`. It contains everything: the
   family design language from the Visual Style session (`claude/intelligent-bohr-hgyu1x`, teal cloth
   `#0F2628` / aqua foil `#8FD3D3`, opening cover, settings in the shared order) plus tests.
@@ -41,10 +40,6 @@ ToolCrate design language) first. This page is the to-do list; update or delete 
 - **About text (owner's choice):** the "let a wave pass" promise is gone; the owner may still add the
   verified Phaedrus 272a line (Fowler, public domain), “a knowledge of the times for speaking and
   for keeping silence”.
-- **Play graphics script:** `tools/family_graphics.py` here takes optional `CLOTH FOIL` arguments;
-  the Visual Style session still has to copy it to the other four repos and update the spec.
-- **Family spec note:** docs/family-look.md lists *Hide widgets while locked* for every app; it could
-  say Kairos leaves it out (panic help is never hidden). Change it in all five repos together.
 - Redraw the store screenshots if the About or settings pages are ever shown in them (they aren't now).
 
 ## Needs the owner (no code)
