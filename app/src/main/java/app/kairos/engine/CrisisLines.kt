@@ -19,7 +19,8 @@ data class CrisisContacts(
  * and that override always wins.
  *
  * VERIFY BEFORE EACH RELEASE: numbers change. Each entry should be checked against
- * the service's own website. Unknown regions fall back to 112, which reaches
+ * the service's own website; the last check, with sources, is in
+ * documentation/app/support-lines.md. Unknown regions fall back to 112, which reaches
  * emergency services from most mobile phones, and ask the user to set a line.
  */
 object CrisisLines {
@@ -49,6 +50,20 @@ object CrisisLines {
         "ZA" to Region("112", CrisisLine("SADAG", "0800 567 567")),
     )
 
+    /**
+     * Where a country's line depends on the language spoken, keyed by region and then by
+     * ISO 639 language. Anything not listed here uses [table].
+     */
+    val byLanguage: Map<String, Map<String, CrisisLine>> = mapOf(
+        // Zelfmoordlijn 1813 answers in Dutch; French-speaking Belgium has its own free line.
+        "BE" to mapOf("fr" to CrisisLine("Centre de Prévention du Suicide", "0800 32 123")),
+        // 143 answers in every national language; only the name changes.
+        "CH" to mapOf(
+            "fr" to CrisisLine("La Main Tendue", "143"),
+            "it" to CrisisLine("Telefono Amico", "143"),
+        ),
+    )
+
     const val FALLBACK_EMERGENCY = "112"
 
     /** Saved when the person says they are somewhere not in the table (ISO's "unknown" code). */
@@ -65,13 +80,19 @@ object CrisisLines {
     /**
      * @param region ISO code from the SIM/network or locale, or a user-chosen one.
      * @param override the user's own line, which always wins.
+     * @param language the phone's language (ISO 639), for countries in [byLanguage].
      */
-    fun resolve(region: String?, override: CrisisLine? = null): CrisisContacts {
+    fun resolve(
+        region: String?,
+        override: CrisisLine? = null,
+        language: String = java.util.Locale.getDefault().language,
+    ): CrisisContacts {
         val code = region?.trim()?.uppercase()?.takeIf { it.length == 2 }
         val entry = code?.let { table[it] }
         val emergency = entry?.emergency ?: FALLBACK_EMERGENCY
         val custom = override?.takeIf { it.number.isNotBlank() }
-        val line = custom ?: entry?.line
+        val localised = code?.let { byLanguage[it]?.get(language.lowercase()) }
+        val line = custom ?: localised ?: entry?.line
         return CrisisContacts(
             region = code,
             line = line,

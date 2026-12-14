@@ -2,6 +2,13 @@
 
 Newest first. One entry per merged change, in plain words. Dates are when the work was committed.
 
+## 2026-12-09 (later)
+- All 21 built-in support lines checked against current sources (`app/support-lines.md`).
+- Belgium: French-speaking phones now get the Centre de Prévention du Suicide (0800 32 123)
+  instead of the Dutch-only Zelfmoordlijn 1813. Switzerland: 143 is named La Main Tendue or
+  Telefono Amico on French or Italian phones.
+- Website: the Privacy panel folds "out of the app switcher" into the app-lock item (four items, as before).
+
 ## 2026-12-09
 - **Privacy settings** in the family order: *Lock after* (Immediately, 1 minute, 5 minutes) and
   *Hide in recent apps* (blanks the app switcher and blocks screenshots; always on with the app lock,
