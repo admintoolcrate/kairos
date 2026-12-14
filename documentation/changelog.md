@@ -3,6 +3,9 @@
 Newest first. One entry per merged change, in plain words. Dates are when the work was committed.
 
 ## 2026-12-14
+- CI runs Android lint and fails on lint errors. STATUS.md's branch notes brought up to date, with the
+  stale branches listed. The store listing and README say what a tap on a call does (it fills in the
+  dialer) and that backup is the one thing that leaves the phone.
 - Panic help, the tile and the widget keep working if the settings file or the database can't be
   read or written: they fall back to the built-in settings and cards (`PrefsTest`).
 - Every built-in support line checked again, this time on each service's own website: all 22

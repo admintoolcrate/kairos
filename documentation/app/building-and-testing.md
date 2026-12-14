@@ -31,7 +31,9 @@ then copy `app/build/store-screenshots/` to `docs/play-store/screenshots/`.
 
 ## CI (`.github/workflows/build.yml`)
 
-Every push outside `docs/`: tests and a debug APK (artifacts: test reports, `kairos-debug`).
+Every push outside `docs/`: tests, a debug APK and Android lint (artifacts: test reports,
+`kairos-debug`, `lint-report`). `tools/lint_report.py` turns lint's findings into annotations on the
+run and fails it on any lint error; warnings are shown but don't fail it. Locally: `./gradlew lintDebug`.
 A `v*` tag, or "Run workflow" with release ticked: the R8 release build, then a signed Play bundle
 uploaded to Internal testing once the `UPLOAD_*` and Play service-account secrets exist
 (`docs/play-store/RELEASE.md`). `versionCode` is the CI run number; `versionName` is bumped by hand.

@@ -21,12 +21,12 @@ Rules for all store text: no medical claims, no diagnosis, no "treats", "cures",
 > **Panic**
 > Very large text and nothing to choose. Breathe with a slow circle, longer out than in, and
 > never holding your breath. Walk through 5-4-3-2-1 grounding, one prompt at a time. Read
-> cards you wrote earlier, in your own words. Call someone you trust, a support line, or
-> emergency services with one tap.
+> cards you wrote earlier, in your own words. One tap puts the number of someone you trust, a
+> support line or emergency services in your phone's dialer.
 >
 > **Made to stay out of the way**
 > • Free, with no ads, no accounts and no analytics
-> • Works fully offline; nothing leaves your phone
+> • Works fully offline; nothing leaves your phone unless you turn on backup
 > • Optional encrypted backup to your own Google Drive
 > • Light and dark themes, large text, reduced motion and TalkBack support
 > • Optional app lock for your history and settings. Panic help is never locked.

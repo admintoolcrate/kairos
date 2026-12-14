@@ -110,7 +110,7 @@ Kairos draws them in its cover colours: add `0F2628 8FD3D3` (cloth, foil) after 
 - After visual changes, draw and look at the screens (light, dark, 2x font):
   `./gradlew testDebugUnitTest -Pscreenshots=true --tests 'app.kairos.screenshots.*'`
   → `app/build/screenshots/`.
-- Commit after each milestone on branch `claude/kairos-android-architecture-ap2l0b`.
+- Each change is a short branch and a pull request to `main`, merged once CI is green.
 - The SDK path comes from `local.properties` (`sdk.dir=`), which is git-ignored.
 
 ## Documentation (`documentation/`)

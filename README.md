@@ -7,8 +7,8 @@ Website: https://kairos.toolcrate.cc (source in `docs/`).
 - **Urge mode** — a 10 or 20 minute countdown with a calm message, a short breathing
   guide and a few distractions. Afterwards, note whether the urge passed.
 - **Panic mode** — slow paced breathing (longer out than in, never holding), a 5-4-3-2-1
-  grounding walkthrough, reassurance cards in your own words, and one-tap calls to people
-  you trust or a crisis line.
+  grounding walkthrough, reassurance cards in your own words, and one tap to dial people
+  you trust, a support line or emergency services.
 
 No ads, no accounts, no analytics. Everything stays on your phone unless you turn on the
 encrypted backup to your own Google Drive.
