@@ -38,8 +38,15 @@ data class UrgeTimer(
         return copy(pausedAt = null, pausedTotal = pausedTotal + (now - at).coerceAtLeast(0))
     }
 
-    /** Add more time, e.g. "five more minutes". Works after finishing too. */
-    fun extend(millis: Long): UrgeTimer = copy(durationMillis = durationMillis + millis.coerceAtLeast(0))
+    /**
+     * Add more time, e.g. "five more minutes". Works after finishing too: the time that went by
+     * since the countdown reached zero doesn't count, so the person always gets the full [millis].
+     */
+    fun extend(millis: Long, now: Long): UrgeTimer {
+        val end = pausedAt ?: now
+        val overrun = (end - startedAt - pausedTotal - durationMillis).coerceAtLeast(0)
+        return copy(durationMillis = durationMillis + overrun + millis.coerceAtLeast(0))
+    }
 
     companion object {
         val CHOICES_MINUTES = listOf(10, 20)
