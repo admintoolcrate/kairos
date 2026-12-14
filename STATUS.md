@@ -1,17 +1,21 @@
-# Kairos: where things stand (9 December 2026)
+# Kairos: where things stand (14 December 2026)
 
 Read `CLAUDE.md` (conventions, safety rules, workflow) and `docs/family-look.md` (the shared
 ToolCrate design language) first. This page is the to-do list; update or delete it as work lands.
 
 ## Branches
-- **Latest work:** `claude/keen-johnson-d558ax` (9 December) builds on
-  `claude/kairos-android-architecture-ap2l0b` and adds the settings below; merge it in place of that branch.
-- **Earlier work branch:** `claude/kairos-android-architecture-ap2l0b`. It contains everything: the
-  family design language from the Visual Style session (`claude/intelligent-bohr-hgyu1x`, teal cloth
-  `#0F2628` / aqua foil `#8FD3D3`, opening cover, settings in the shared order) plus tests.
-- **`main`** has the app up to the plainer cards and the country question (PR #5), but **not** the
-  teal/aqua redesign. The website (kairos.toolcrate.cc) deploys from `main`, so merging the work
-  branch publishes the redesign. The Visual Style session is timing that across all five apps.
+- **`main`** has everything: the app, the family look (teal cloth `#0F2628`, aqua foil `#8FD3D3`),
+  the privacy settings and the checked support lines. The website (kairos.toolcrate.cc) deploys from
+  it. Work happens on short branches merged by pull request once CI is green.
+- **Design is on hold** while the family look is reworked in `admintoolcrate/toolcrate-family`
+  (black-and-white with switchable accents). No colour, font or layout changes here until it lands;
+  the shared files arrive by that repo's sync pull requests (`family/sync`).
+- **Stale branches** (not deleted; the owner decides): fully merged into `main`:
+  `claude/kairos-android-architecture-ap2l0b`, `claude/keen-johnson-d558ax`,
+  `claude/intelligent-bohr-hgyu1x`, `claude/awesome-keller-2ax1go`, `claude/admiring-tesla-cjy5sl`.
+  Not merged, superseded by toolcrate-family: `ccr-b8a48d60-dtjtr9` (family look tidy),
+  `claude/exciting-euler-mjnfev` (Galene in the family), `claude/lyceum-android-journal-rwvg9x`
+  (quotation rules), `claude/zen-goodall-2wl491` (README family links).
 
 ## Done
 - Urge mode, panic help (own activity, over the lock screen, never behind app lock), check-in,
@@ -20,7 +24,7 @@ ToolCrate design language) first. This page is the to-do list; update or delete 
 - Quick Settings tile, widget (with transparency), shortcuts, baseline profile.
 - Website in `docs/`, Play kit in `docs/play-store/` (RELEASE.md, privacy policy, Data safety,
   listing, graphics, screenshots), CI with signed-bundle upload to Internal testing on `v*` tags.
-- 75 tests: engines, backup crypto, copy rules, palette, and the real activities under Robolectric
+- Tests: engines, backup crypto, copy rules, palette, and the real activities under Robolectric
   (panic never locked or covered, no breath hold, country question, cover only from the launcher).
 
 ## Done on 9 December
@@ -41,10 +45,8 @@ ToolCrate design language) first. This page is the to-do list; update or delete 
 - **About text (owner's choice):** the "let a wave pass" promise is gone; the owner may still add the
   verified Phaedrus 272a line (Fowler, public domain), “a knowledge of the times for speaking and
   for keeping silence”.
-- **Play graphics script:** `tools/family_graphics.py` here takes optional `CLOTH FOIL` arguments;
-  the Visual Style session still has to copy it to the other four repos and update the spec.
-- **Family spec note:** docs/family-look.md lists *Hide widgets while locked* for every app; it could
-  say Kairos leaves it out (panic help is never hidden). Change it in all five repos together.
+- **Family spec note (in toolcrate-family):** docs/family-look.md lists *Hide widgets while
+  locked* for every app; it could say Kairos leaves it out (panic help is never hidden).
 - Redraw the store screenshots if the About or settings pages are ever shown in them (they aren't now).
 
 ## Needs the owner (no code)

@@ -41,6 +41,15 @@ jobs:
         with:
           name: test-reports
           path: app/build/reports/tests/
+      - name: Lint
+        run: |
+          ./gradlew lintDebug
+          python3 tools/lint_report.py app/build/reports/lint-results-debug.xml
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-debug.*
       - uses: actions/upload-artifact@v5
         with:
           name: kairos-debug
