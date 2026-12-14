@@ -5,6 +5,8 @@ Newest first. One entry per merged change, in plain words. Dates are when the wo
 ## 2026-12-14
 - Urge mode: *Five more minutes* after the countdown reaches zero now gives a full five minutes; time
   spent on the finished screen used to count against it.
+- First launch: the welcome and the disclaimer pages offer *Go straight to panic help*, one tap,
+  with nothing to set up first.
 - Panic help, the tile and the widget keep working if the settings file or the database can't be
   read or written: they fall back to the built-in settings and cards (`PrefsTest`). Urge mode's
   timer and the home screen's two buttons carry on too; only the history entry is lost.
