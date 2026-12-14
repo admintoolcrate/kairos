@@ -31,6 +31,8 @@ out 6 by default; never a hold) with four pages, no menus:
 - **Onboarding** (first launch from the launcher): welcome, the disclaimer (can't be skipped),
   "Where are you?" (country, for the support line and emergency number), then optional set-up
   shortcuts: write your own cards, add someone to call, check the support line, add the tile or widget.
+  The welcome and the disclaimer both offer *Go straight to panic help*, so someone who installs
+  Kairos mid-panic gets help in one tap; onboarding waits until they come back.
 - **History**: counts of urges given time and panic help sessions, and each entry (removable).
 - **Settings**: see [settings.md](settings.md). Includes Export, import and backup (`backup/BackupScreen.kt`).
 - **Cover**: Kairos's cover for a moment when started from the launcher, only if "Cover on opening"
