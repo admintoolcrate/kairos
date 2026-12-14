@@ -69,7 +69,8 @@ class UrgeViewModel @Inject constructor(
     fun pause() = _ui.value.timer?.let { set(_ui.value.copy(timer = it.pause(now()))) }
     fun resume() = _ui.value.timer?.let { set(_ui.value.copy(timer = it.resume(now()))) }
     fun extend() = _ui.value.timer?.let {
-        set(_ui.value.copy(timer = it.resume(now()).extend(UrgeTimer.EXTEND_MINUTES * 60_000L)))
+        val at = now()
+        set(_ui.value.copy(timer = it.resume(at).extend(UrgeTimer.EXTEND_MINUTES * 60_000L, at)))
     }
 
     /** Finished or ended early: ask how it went (optional). */

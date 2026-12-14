@@ -41,10 +41,28 @@ class UrgeTimerTest {
     }
 
     @Test fun `extend adds five minutes, even after finishing`() {
-        val t = UrgeTimer.start(10, 0).extend(UrgeTimer.EXTEND_MINUTES * min)
+        val t = UrgeTimer.start(10, 0).extend(UrgeTimer.EXTEND_MINUTES * min, 0)
         assertEquals(15 * min, t.remaining(0))
         val finished = UrgeTimer.start(10, 0)
-        assertEquals(5 * min, finished.extend(5 * min).remaining(10 * min))
+        assertEquals(5 * min, finished.extend(5 * min, 10 * min).remaining(10 * min))
+    }
+
+    @Test fun `five more minutes is a full five, however long after zero it's asked for`() {
+        // Finished at 10 minutes; the person sat with it for three more before asking.
+        val later = UrgeTimer.start(10, 0).extend(5 * min, 13 * min)
+        assertEquals(5 * min, later.remaining(13 * min))
+        assertEquals(false, later.isFinished(17 * min))
+        assertEquals(true, later.isFinished(18 * min))
+    }
+
+    @Test fun `extending mid-countdown just adds the time`() {
+        val t = UrgeTimer.start(10, 0).extend(5 * min, 4 * min)
+        assertEquals(11 * min, t.remaining(4 * min))
+    }
+
+    @Test fun `extending while paused counts from the pause`() {
+        val paused = UrgeTimer.start(10, 0).pause(6 * min)
+        assertEquals(9 * min, paused.extend(5 * min, 30 * min).remaining(30 * min))
     }
 
     @Test fun `format rounds up and pads seconds`() {
