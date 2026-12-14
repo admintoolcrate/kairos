@@ -7,7 +7,11 @@ and **Panic** (paced breathing, 5-4-3-2-1 grounding, reassurance cards, call som
 ## Design language (ToolCrate family)
 - One design language covers this app **and its website**: `docs/family-look.md`, the same file in
   Stagira, Lyceum, Telos, Kairos and Galene. Read it before any UI, widget, store graphic or website
-  change, and change it in all five repos together.
+  change.
+- **Shared files have one source: `admintoolcrate/toolcrate-family`.** `docs/family-look.md`,
+  `docs/assets/site.css`, `site.js`, `docs/_layouts/default.html`, the fonts and family marks under
+  `docs/assets/`, and `tools/family_graphics.py` are copied from its `files/`. Change them there and
+  run its `tools/sync.py pr`, which opens a pull request in each app; never edit them here.
 - In short: black on white, or white on true black; Kairos's own colours are its cover's, teal cloth
   `#0F2628` and aqua foil `#8FD3D3`, and nothing else. By day the accent is the cloth with foil on it, at night
   the foil with cloth on it; text stays ink. Accent lines under titles, above section names and
@@ -16,7 +20,7 @@ and **Panic** (paced breathing, 5-4-3-2-1 grounding, reassurance cards, call som
 - Settings and widgets are the same in every app: Theme `Light · Dark` (follows the phone until
   chosen), a widget transparency slider (0–100 %), no accent picker or motion switch, the shared
   section order (Appearance, the app's own, Reminders, Privacy, Your data, About).
-- Website: `docs/assets/site.css`, `site.js` and `_layouts/default.html` are identical in all five;
+- Website: `docs/assets/site.css`, `site.js` and `_layouts/default.html` are shared (from toolcrate-family);
   the app's colours come only from `cloth` and `foil` in `docs/_config.yml`.
 
 ## Non-negotiable principles
@@ -87,7 +91,7 @@ AGP 8.11, Gradle 8.14, compile/target SDK 36, **min SDK 26**. Versions live in
 
 ## Look
 Kairos follows the ToolCrate family look shared with Stagira, Lyceum, Telos and Galene:
-**read `docs/family-look.md`** (the same file in all five repos; change it in all five).
+**read `docs/family-look.md`** (the same file in all five repos; change it in toolcrate-family).
 In short: palette in `ui/theme/Color.kt` (black on white, true black at night, the cover's teal cloth
 #0F2628 by day and aqua foil #8FD3D3 at night as the accent, no red),
 EB Garamond only for display moments (name, timer, panic text, passages, `ScreenTitle`),
@@ -164,5 +168,5 @@ Kairos draws them in its cover colours: add `0F2628 8FD3D3` (cloth, foil) after 
 - The site obeys the same safety rules as the app: no medical claims, no promises that a feeling
   will pass, no red, no exclamation marks, and the self-help disclaimer stays on the home page.
 - `docs/assets/site.css`, `site.js` and `_layouts/default.html` are the same in Stagira, Lyceum, Telos,
-  Kairos and Galene; change them in all five. Preview: `cd docs && jekyll build` (or `jekyll serve`), then
+  Kairos and Galene; change them in toolcrate-family and sync. Preview: `cd docs && jekyll build` (or `jekyll serve`), then
   look at the home page in light, dark and at phone width.
