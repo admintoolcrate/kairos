@@ -2,6 +2,11 @@
 
 Newest first. One entry per merged change, in plain words. Dates are when the work was committed.
 
+## 2026-12-14
+- Every built-in support line checked again, this time on each service's own website: all 22
+  numbers match. Hours corrected in `app/support-lines.md` (Denmark 09:00–05:00, Italy 10:00–24:00,
+  Sweden 24/7), and open questions added for the Netherlands and Norway.
+
 ## 2026-12-09 (later)
 - All 21 built-in support lines checked against current sources (`app/support-lines.md`).
 - Belgium: French-speaking phones now get the Centre de Prévention du Suicide (0800 32 123)

@@ -54,9 +54,9 @@ ToolCrate design language) first. This page is the to-do list; update or delete 
   Console before submitting (Stagira's notes say a mental-health category was rejected for a
   personal account).
 - Google Cloud OAuth client for Drive backup (only if testers should try it).
-- Support lines: all 21 checked by web search on 9 December (`documentation/app/support-lines.md`);
-  Belgium now has a French line. Decide whether lines that close at night (Portugal, Denmark)
-  should show their hours, and re-check each service's own site before release.
+- Support lines: all 22 checked on each service's own site on 14 December
+  (`documentation/app/support-lines.md`). Decide the open questions there: hours for lines that close
+  at night (Portugal, Italy, Denmark), free 0800-0113 for the Netherlands, 113 for Norway.
 - On-device checks in CLAUDE.md: cold start < 2 s, tile over the lock screen, TalkBack, 2x font.
 
 ## Environment notes
