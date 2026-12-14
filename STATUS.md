@@ -57,8 +57,9 @@ ToolCrate design language) first. This page is the to-do list; update or delete 
   personal account).
 - Google Cloud OAuth client for Drive backup (only if testers should try it).
 - Support lines: all 22 checked on each service's own site on 14 December
-  (`documentation/app/support-lines.md`). Decide the open questions there: hours for lines that close
-  at night (Portugal, Italy, Denmark), free 0800-0113 for the Netherlands, 113 for Norway.
+  (`documentation/app/support-lines.md`); re-check before each release. Hours and costs are covered
+  by one line on the Call page rather than listed per country.
+- Redraw the store screenshots before release: the Call page gained that line.
 - On-device checks in CLAUDE.md: cold start < 2 s, tile over the lock screen, TalkBack, 2x font.
 
 ## Environment notes

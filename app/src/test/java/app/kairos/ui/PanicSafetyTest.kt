@@ -111,6 +111,8 @@ class PanicSafetyTest {
         compose.settle()
         compose.onNode(hasText("Lifeline", substring = true)).assertExists()
         compose.onNode(hasText("Emergency services · 000", substring = true)).assertExists()
+        // One calm note instead of per-line hours or costs.
+        compose.onNodeWithText(app.kairos.panic.SUPPORT_LINE_NOTE).assertExists()
     }
 
     @Test fun `check-in afterwards can be skipped and then panic help closes`() {

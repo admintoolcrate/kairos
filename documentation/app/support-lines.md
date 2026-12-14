@@ -39,12 +39,14 @@ Call page always shows the emergency number as well.
 | IN | Tele-MANAS | 14416 | 112 | 24/7, free; also 1800-89-14416. [PIB](https://pib.gov.in/PressReleasePage.aspx?PRID=1919200) |
 | ZA | SADAG | 0800 567 567 | 112 | Suicide Crisis Helpline, 24 hours, toll-free. [SADAG](https://www.sadag.org/) |
 
-## Open questions for the owner
+## Hours and costs (decided 14 December 2026)
 
-- Portugal, Italy and Denmark aren't open at night. The Call page always shows emergency services
-  as well. Is that enough, or should the support line's name carry its hours?
-- Netherlands: 113 costs a normal call; 0800-0113 reaches the same line for free. Switch?
-- Norway: the emergency number shown is 112 (police); medical emergencies are 113. Kairos's
-  disclaimer is about chest pain and trouble breathing, so 113 may be the better number to show.
-- Cost isn't stated on the official pages for Lifeline (AU), Telefonseelsorge 142 (AT), 143 (CH),
-  Mental Helse (NO) or MIELI (FI); the app doesn't promise any line is free.
+The app doesn't list each line's hours or call costs: they change, and a long list doesn't help
+someone in a hard moment. Instead the Call page says once, under the line, "Support lines have their
+own hours and call costs.", and the emergency number is always shown below it. The Support line
+settings page and the website FAQ say the same. Keep the table above current for maintainers.
+
+- Netherlands: the line stays 113 (the number people know); 0800-0113 is the free alternative.
+- Norway: 112 is shown as the emergency number. It reaches emergency services from any phone;
+  113 is Norway's direct medical number.
+- Before each release, a call-free check on each service's own site, as above.

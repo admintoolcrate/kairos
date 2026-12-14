@@ -3,6 +3,8 @@
 Newest first. One entry per merged change, in plain words. Dates are when the work was committed.
 
 ## 2026-12-14
+- Call page: one calm line under the support line, "Support lines have their own hours and call
+  costs.", instead of listing hours per country. Settings no longer calls every built-in line free.
 - CI runs Android lint and fails on lint errors. STATUS.md's branch notes brought up to date, with the
   stale branches listed. The store listing and README say what a tap on a call does (it fills in the
   dialer) and that backup is the one thing that leaves the phone.
