@@ -40,7 +40,8 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(private val prefs: Prefs) : ViewModel() {
     val settings: StateFlow<Settings?> = prefs.settings.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    fun remember(mode: Mode) = viewModelScope.launch { prefs.update { it.copy(lastMode = mode) } }
+    /** Best-effort: a failed write must never stop the tap that opens help. */
+    fun remember(mode: Mode) = viewModelScope.launch { runCatching { prefs.update { it.copy(lastMode = mode) } } }
 }
 
 /** One big screen with the two modes; the one used last comes first. */

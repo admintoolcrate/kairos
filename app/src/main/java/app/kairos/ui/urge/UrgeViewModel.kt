@@ -59,10 +59,10 @@ class UrgeViewModel @Inject constructor(
     fun start() {
         val minutes = _ui.value.minutes
         set(UrgeUi(UrgeStage.Running, minutes, UrgeTimer.start(minutes, now())))
+        // The timer runs whatever happens on disk: saving the choice and the session is best-effort.
         viewModelScope.launch {
-            prefs.update { it.copy(urgeMinutes = minutes, lastMode = Mode.Urge) }
-            val id = sessions.start(Mode.Urge, minutes)
-            set(_ui.value.copy(sessionId = id))
+            runCatching { prefs.update { it.copy(urgeMinutes = minutes, lastMode = Mode.Urge) } }
+            runCatching { sessions.start(Mode.Urge, minutes) }.onSuccess { id -> set(_ui.value.copy(sessionId = id)) }
         }
     }
 
@@ -78,7 +78,7 @@ class UrgeViewModel @Inject constructor(
     fun answer(outcome: Outcome) {
         val ui = _ui.value
         val planned = ui.timer?.let { (it.durationMillis / 60_000L).toInt() }
-        ui.sessionId?.let { id -> viewModelScope.launch { sessions.finish(id, outcome, planned) } }
+        ui.sessionId?.let { id -> viewModelScope.launch { runCatching { sessions.finish(id, outcome, planned) } } }
         set(ui.copy(outcome = outcome, stage = if (outcome == Outcome.StillHere) UrgeStage.StillHere else UrgeStage.CheckIn))
     }
 
@@ -86,14 +86,14 @@ class UrgeViewModel @Inject constructor(
 
     fun checkIn(intensity: Int?) {
         val id = _ui.value.sessionId
-        if (intensity != null && id != null) viewModelScope.launch { sessions.setIntensity(id, intensity) }
+        if (intensity != null && id != null) viewModelScope.launch { runCatching { sessions.setIntensity(id, intensity) } }
         set(_ui.value.copy(stage = UrgeStage.Done))
     }
 
     /** Leaving mid-way still records the session as ended, with no outcome. */
     fun abandon() {
         val ui = _ui.value
-        if (ui.stage == UrgeStage.Running) ui.sessionId?.let { id -> viewModelScope.launch { sessions.finish(id, null) } }
+        if (ui.stage == UrgeStage.Running) ui.sessionId?.let { id -> viewModelScope.launch { runCatching { sessions.finish(id, null) } } }
     }
 
     private fun set(ui: UrgeUi) {
