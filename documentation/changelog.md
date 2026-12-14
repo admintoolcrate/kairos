@@ -7,7 +7,8 @@ Newest first. One entry per merged change, in plain words. Dates are when the wo
   stale branches listed. The store listing and README say what a tap on a call does (it fills in the
   dialer) and that backup is the one thing that leaves the phone.
 - Panic help, the tile and the widget keep working if the settings file or the database can't be
-  read or written: they fall back to the built-in settings and cards (`PrefsTest`).
+  read or written: they fall back to the built-in settings and cards (`PrefsTest`). Urge mode's
+  timer and the home screen's two buttons carry on too; only the history entry is lost.
 - Every built-in support line checked again, this time on each service's own website: all 22
   numbers match. Hours corrected in `app/support-lines.md` (Denmark 09:00–05:00, Italy 10:00–24:00,
   Sweden 24/7), and open questions added for the Netherlands and Norway.
