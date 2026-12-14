@@ -233,7 +233,7 @@ fun CrisisScreen(vm: SettingsViewModel, onBack: () -> Unit) {
     var number by rememberSaveable(settings.crisisNumber) { mutableStateOf(settings.crisisNumber) }
     val builtIn = CrisisLines.resolve(settings.regionOverride.ifBlank { vm.detectedRegion })
     SettingsPage("Support line", onBack) {
-        Body("A free support line shown on the Call page, next to the people you trust.")
+        Body("A support line shown on the Call page, next to the people you trust.")
         PaperCard {
             Text("Now showing", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
             Text(
@@ -246,7 +246,7 @@ fun CrisisScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Body("Built-in numbers can change. Please check the line works where you live, or add your own.")
+        Body("Built-in numbers can change, and each line has its own hours and call costs. Please check the line works where you live, or add your own.")
         SectionTitle("Where you are")
         Body("Kairos doesn't use your location. It starts from your phone's network or SIM country; choose here to set it yourself.")
         if (settings.regionOverride.isNotBlank()) {

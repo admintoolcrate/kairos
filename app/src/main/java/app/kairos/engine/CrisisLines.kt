@@ -14,7 +14,7 @@ data class CrisisContacts(
 )
 
 /**
- * A small built-in table of free support lines and emergency numbers by ISO
+ * A small built-in table of support lines and emergency numbers by ISO
  * 3166 region. The user can always replace the line with their own in Settings,
  * and that override always wins.
  *

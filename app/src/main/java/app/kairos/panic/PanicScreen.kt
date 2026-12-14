@@ -257,6 +257,9 @@ private fun WordsPage(vm: PanicViewModel) {
     }
 }
 
+/** One calm line instead of per-line hours or costs, which change and differ by country. */
+const val SUPPORT_LINE_NOTE = "Support lines have their own hours and call costs."
+
 @Composable
 private fun CallPage(vm: PanicViewModel, onDial: (String) -> Unit) {
     val contacts by vm.contacts.collectAsStateWithLifecycle()
@@ -283,6 +286,11 @@ private fun CallList(contacts: List<ContactEntity>, crisis: CrisisContacts, onDi
         }
         crisis.line?.let { line ->
             QuietButton("${line.name}\n${line.number}", { onDial(line.number) }, style = PanicText.Button)
+            Text(
+                SUPPORT_LINE_NOTE,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         } ?: Text(
             "You can add a support line for where you live in Kairos settings.",
             style = MaterialTheme.typography.bodyLarge,
