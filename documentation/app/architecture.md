@@ -23,6 +23,10 @@ Versions in `gradle/libs.versions.toml`. Source root `app/src/main/java/app/kair
 - DataStore and Room are Hilt singletons created on first use; the first reads are off the main thread.
 - `PanicViewModel` starts from built-in defaults so the first frame never waits on disk; the
   person's cards, contacts and timings replace them a moment later.
+- If the settings file or the database can't be read or written (a damaged file, a full disk),
+  panic help keeps the built-in defaults and carries on: `Prefs.settings` falls back to defaults,
+  and `PanicViewModel` ignores failed history writes. `Prefs.lock` is read strictly, so a damaged
+  file never switches the app lock off; `hideScreen` falls back to hidden.
 - `profileinstaller` and a baseline profile are included.
 
 ## Two activities

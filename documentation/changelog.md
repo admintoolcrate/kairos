@@ -3,6 +3,8 @@
 Newest first. One entry per merged change, in plain words. Dates are when the work was committed.
 
 ## 2026-12-14
+- Panic help, the tile and the widget keep working if the settings file or the database can't be
+  read or written: they fall back to the built-in settings and cards (`PrefsTest`).
 - Every built-in support line checked again, this time on each service's own website: all 22
   numbers match. Hours corrected in `app/support-lines.md` (Denmark 09:00–05:00, Italy 10:00–24:00,
   Sweden 24/7), and open questions added for the Netherlands and Norway.

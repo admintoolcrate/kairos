@@ -19,6 +19,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -41,8 +42,14 @@ class PanicViewModel @Inject constructor(
 ) : ViewModel() {
 
     val settings: StateFlow<Settings> = prefs.settings.stateIn(viewModelScope, SharingStarted.Eagerly, Settings())
-    val cardTexts: StateFlow<List<String>> = cards.texts.stateIn(viewModelScope, SharingStarted.Eagerly, Defaults.reassuranceCards)
-    val contacts: StateFlow<List<ContactEntity>> = contacts.contacts.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    // A database that can't be opened (disk full, damaged file) leaves the built-in cards and no
+    // contacts in place: panic help keeps working on what it already shows.
+    val cardTexts: StateFlow<List<String>> = cards.texts
+        .catch { emit(Defaults.reassuranceCards) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, Defaults.reassuranceCards)
+    val contacts: StateFlow<List<ContactEntity>> = contacts.contacts
+        .catch { emit(emptyList()) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val crisis: StateFlow<CrisisContacts> = prefs.settings
         .map { CrisisLines.resolve(regions.effective(it), it.crisisOverride) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, CrisisLines.resolve(regions.detect()))
@@ -54,9 +61,13 @@ class PanicViewModel @Inject constructor(
     private var sessionId: Long? = saved.get<Long>("sid")
 
     init {
+        // Remembering the session is a nice-to-have; a failed write must never close panic help.
         if (sessionId == null) viewModelScope.launch {
-            prefs.update { it.copy(lastMode = Mode.Panic) }
-            sessionId = sessions.start(Mode.Panic).also { saved["sid"] = it }
+            runCatching { prefs.update { it.copy(lastMode = Mode.Panic) } }
+            runCatching { sessions.start(Mode.Panic) }.onSuccess { id ->
+                sessionId = id
+                saved["sid"] = id
+            }
         }
     }
 
@@ -68,18 +79,18 @@ class PanicViewModel @Inject constructor(
     }
 
     fun imOkay() {
-        sessionId?.let { id -> viewModelScope.launch { sessions.finish(id) } }
+        sessionId?.let { id -> viewModelScope.launch { runCatching { sessions.finish(id) } } }
         checkingIn.value = true
         saved["checkin"] = true
     }
 
     fun checkIn(intensity: Int?) {
         val id = sessionId
-        if (intensity != null && id != null) viewModelScope.launch { sessions.setIntensity(id, intensity) }
+        if (intensity != null && id != null) viewModelScope.launch { runCatching { sessions.setIntensity(id, intensity) } }
     }
 
     /** Leaving without saying "I'm okay" still closes the session, with nothing asked. */
     fun leave() {
-        sessionId?.let { id -> viewModelScope.launch { sessions.finish(id) } }
+        sessionId?.let { id -> viewModelScope.launch { runCatching { sessions.finish(id) } } }
     }
 }

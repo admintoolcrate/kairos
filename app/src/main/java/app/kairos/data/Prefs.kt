@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -12,10 +13,12 @@ import app.kairos.engine.CrisisLine
 import app.kairos.ui.theme.MotionPref
 import app.kairos.ui.theme.ThemeMode
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -87,14 +90,26 @@ class Prefs @Inject constructor(private val store: DataStore<Preferences>) {
         val pinSalt = stringPreferencesKey("pinSalt")
     }
 
-    val settings: Flow<Settings> = store.data.map { it.toSettings() }
+    /**
+     * The stored choices, or none if the file can't be read (a corrupt or unreadable file throws
+     * an IOException). Panic help, the tile and the widget read settings through this, so a bad
+     * file falls back to the built-in defaults instead of closing the app.
+     */
+    private val readable: Flow<Preferences> = store.data.catch { e ->
+        if (e is IOException) emit(emptyPreferences()) else throw e
+    }
 
+    val settings: Flow<Settings> = readable.map { it.toSettings() }
+
+    /** Read straight from the file on purpose: an unreadable file must never switch the lock off. */
     val lock: Flow<LockSecrets> = store.data.map {
         LockSecrets(it[K.lockOn] ?: false, it[K.lockBio] ?: true, it[K.pinHash] ?: "", it[K.pinSalt] ?: "")
     }
 
     /** Whether Kairos's screens should be kept out of the app switcher and screenshots. */
     val hideScreen: Flow<Boolean> = store.data.map { (it[K.hideInRecents] ?: false) || (it[K.lockOn] ?: false) }
+        // Unreadable: keep the screen hidden, the private choice.
+        .catch { e -> if (e is IOException) emit(true) else throw e }
         .distinctUntilChanged()
 
     suspend fun current(): Settings = settings.first()
