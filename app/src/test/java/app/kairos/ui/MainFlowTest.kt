@@ -70,6 +70,16 @@ class MainFlowTest {
         compose.onNodeWithText("Make it yours").assertDoesNotExist()
     }
 
+    @Test fun `panic help is one tap away before any setup`() {
+        val scenario = launch()
+        compose.onNodeWithText("Go straight to panic help").performClick(); compose.settle()
+        var started: Intent? = null
+        scenario.onActivity { started = shadowOf(it).nextStartedActivity }
+        assertEquals(app.kairos.panic.PanicActivity::class.java.name, started?.component?.className)
+        // Onboarding is still there for later.
+        assertEquals(false, runBlocking { prefs.current().onboardingDone })
+    }
+
     @Test fun `onboarding asks where you are and remembers it for the Call page`() {
         launch()
         compose.onNodeWithText("Next").performClick(); compose.settle()

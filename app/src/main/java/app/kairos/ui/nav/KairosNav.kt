@@ -95,6 +95,7 @@ fun KairosNav(
             OnboardingScreen(
                 onDone = { onOnboarded(); nav.navigate(Routes.Home) { popUpTo(0) } },
                 onSetUp = { nav.navigate(it) },
+                onPanic = onPanic,
             )
         }
         composable(Routes.History) { locked { HistoryScreen(onBack = back) } }

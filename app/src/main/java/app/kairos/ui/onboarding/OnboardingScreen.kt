@@ -47,9 +47,12 @@ class OnboardingViewModel @Inject constructor(private val prefs: Prefs, private 
 /**
  * Four short pages: welcome, the disclaimer (can't be skipped), where you are (for the right
  * support line and emergency number; skippable), and optional setup.
+ *
+ * Someone may install Kairos in the middle of a panic: the first two pages offer panic help
+ * straight away, one tap, with nothing to read or set up first. Onboarding waits for later.
  */
 @Composable
-fun OnboardingScreen(onDone: () -> Unit, onSetUp: (String) -> Unit, vm: OnboardingViewModel = hiltViewModel()) {
+fun OnboardingScreen(onDone: () -> Unit, onSetUp: (String) -> Unit, onPanic: () -> Unit, vm: OnboardingViewModel = hiltViewModel()) {
     var country by rememberSaveable { mutableStateOf(vm.detected?.takeIf { it in CrisisLines.table }) }
     var page by rememberSaveable { mutableIntStateOf(0) }
     Column(
@@ -70,6 +73,7 @@ fun OnboardingScreen(onDone: () -> Unit, onSetUp: (String) -> Unit, vm: Onboardi
                 )
                 Spacer(Modifier.height(16.dp))
                 PrimaryButton("Next", { page = 1 })
+                LinkButton("Go straight to panic help", onPanic)
             }
             1 -> {
                 Heading("Before you start", style = MaterialTheme.typography.displaySmall)
@@ -81,6 +85,7 @@ fun OnboardingScreen(onDone: () -> Unit, onSetUp: (String) -> Unit, vm: Onboardi
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 PrimaryButton("I understand", { page = 2 })
+                LinkButton("Go straight to panic help", onPanic)
             }
             2 -> {
                 Heading("Where are you?", style = MaterialTheme.typography.displaySmall)
