@@ -2,6 +2,7 @@
 
 Usage: python3 tools/lint_report.py app/build/reports/lint-results-debug.xml
 """
+import os
 import sys
 import xml.etree.ElementTree as ET
 
@@ -12,7 +13,7 @@ for issue in ET.parse(sys.argv[1]).getroot().iter("issue"):
     where = ""
     if loc is not None:
         path = loc.get("file", "")
-        path = path.split("/kairos/", 1)[-1] if "/kairos/" in path else path
+        path = os.path.relpath(path, os.environ.get("GITHUB_WORKSPACE", os.getcwd())) if path else path
         where = f" file={path},line={loc.get('line', '1')}"
     level = "error" if severity in ("Error", "Fatal") else "warning"
     msg = f"{issue.get('id')}: {issue.get('message')}".replace("\n", " ")
