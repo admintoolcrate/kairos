@@ -2,12 +2,12 @@
 # It also hosts the privacy policy and the delete-your-data page Play needs. Keep it true to the app:
 # see "Website" in CLAUDE.md.
 title: Kairos
-tagline: Calm Tools for Hard Moments
+tagline: Help, Straight from the Lock Screen
 url: "https://kairos.toolcrate.cc"
-description: Calm tools for hard moments.
+description: Urge and panic help, straight from the lock screen.
 repo: "https://github.com/admintoolcrate/kairos"
-footer_blurb: Calm tools for hard moments. Free, offline, no ads, no accounts.
-og_alt: "Kairos: Calm tools for hard moments. For Android."
+footer_blurb: Urge and panic help, straight from the lock screen. Free, offline, no ads, no account.
+og_alt: "Kairos: urge and panic help, straight from the lock screen. For Android."
 plugins:
   - jekyll-redirect-from
   # Writes /sitemap.xml for search engines (supported by GitHub Pages).
@@ -25,6 +25,8 @@ kofi: "https://ko-fi.com/toolcratetips"
 cloth: "#0F2628"
 foil: "#8FD3D3"
 theme_key: kairos-theme
+# The site's home accent (docs/family-look.md, "What each product adds"): Kairos starts on Dusk.
+accent: dusk
 # Drafting notes for Play Console and the design notes aren't pages anyone needs to visit.
 exclude:
   - play-store/RELEASE.md
@@ -36,20 +38,20 @@ family:
   - name: Stagira
     url: "https://stagira.toolcrate.cc"
     mark: stagira
-    line: A habit tracker. Count the days you keep.
+    line: A habit tracker. Good days count themselves.
   - name: Lyceum
     url: "https://lyceum.toolcrate.cc"
     mark: lyceum
-    line: A daily journal. One quiet page a day.
+    line: A journal that asks one question a day.
   - name: Telos
     url: "https://telos.toolcrate.cc"
     mark: telos
-    line: Tasks and goals. Tasks with a reason.
+    line: The to-do list that remembers why.
   - name: Kairos
     url: "https://kairos.toolcrate.cc"
     mark: kairos
-    line: Calm tools for urges and panic.
+    line: Urge and panic help, from the lock screen.
   - name: Galene
     url: "https://galene.toolcrate.cc"
     mark: galene
-    line: A noise machine for focus and sleep.
+    line: Noise that never loops.

@@ -7,7 +7,7 @@ don't trigger the app build in CI.
 
 | URL | Source | What it is |
 |---|---|---|
-| `/` | `docs/index.html` | Home: intro and phone with the store screenshots, what it does, a quoted card, Privacy panel, Questions (FAQ), the family, footer |
+| `/` | `docs/index.html` | Home: the `breath` opening (a breathing circle, 4 s in and 6 s out, still with reduced motion; heading, lede, facts and the self-help disclaimer), then "The app" with the phone showing the store screenshots, how it works, a quoted card, Privacy panel, Questions (FAQ), the family, footer |
 | `/support/` | `docs/support.html` | Support us: Ko-fi embed and other ways to help |
 | `/privacy/` | `docs/play-store/privacy-policy.md` | Privacy policy (also linked from the app's About and from Play) |
 | `/delete-data/` | `docs/delete-data.md` | Delete your data (for Play's Data safety form) |
@@ -20,9 +20,10 @@ Not published (excluded in `_config.yml`): `family-look.md` and the Play draftin
 ## Config (`docs/_config.yml`)
 
 Title, tagline, description, `repo` (GitHub), `kofi`, `cloth` and `foil` (kept, but no longer
-used: the sites are black and white), `theme_key` (remembers the
+used: the sites are black and white), `accent: dusk` (the site's home accent, from
+toolcrate-family's identities), `theme_key` (remembers the
 light/dark toggle), and `family`: name, URL, mark and one line for each of the five apps
-(the app's About page lists the same four others, from `ui/settings/SettingsScreens.kt`, `About.family`).
+(lines from toolcrate-family's `design/copy.md`, "The family row"; the app's About page lists the same four others, from `ui/settings/SettingsScreens.kt`, `About.family`).
 
 ## Shared files
 
