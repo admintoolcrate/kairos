@@ -3,6 +3,8 @@
 Newest first. One entry per merged change, in plain words. Dates are when the work was committed.
 
 ## 2026-12-15
+- CI: artifact uploads move to the Node 24 action, and lint adds one notice counting every kind of
+  finding (GitHub shows only ten warnings). STATUS lists the branches merged since 14 December.
 - Urge mode: the session ends when the timer is done (or ended early), so an urge given time counts
   in History even if the person leaves without answering "Did the urge pass?". Removes an unused
   `abandon()` that claimed to do this.
