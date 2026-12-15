@@ -23,5 +23,12 @@ found.sort(key=lambda f: f[0] != "error")
 for _, line in found:
     print(line)
 errors = sum(1 for level, _ in found if level == "error")
+# GitHub keeps only ten warnings per step, so one notice lists every kind of finding with its count.
+counts = {}
+for issue in ET.parse(sys.argv[1]).getroot().iter("issue"):
+    counts[issue.get("id")] = counts.get(issue.get("id"), 0) + 1
+if counts:
+    summary = ", ".join(f"{k} {v}" for k, v in sorted(counts.items(), key=lambda kv: -kv[1]))
+    print(f"::notice title=Lint findings by kind::{summary}")
 print(f"lint: {errors} error(s), {len(found) - errors} warning(s)")
 sys.exit(1 if errors else 0)
