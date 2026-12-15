@@ -26,11 +26,13 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import java.io.File
 import javax.inject.Inject
 
 /**
- * Google Play phone screenshots: 1080 x 1920 (9:16), real screens, light theme.
+ * Google Play phone screenshots: 1080 x 1920 (9:16), real screens. Dark first
+ * (docs/family-look.md, "Dark first"): panic help is in dark, Home and the urge timer by day.
  * ./gradlew testDebugUnitTest -Pscreenshots=true --tests 'app.kairos.screenshots.StoreScreenshots'
  * → app/build/store-screenshots, then copy to docs/play-store/screenshots.
  */
@@ -66,6 +68,7 @@ class StoreScreenshots {
     private fun tap(text: String) { compose.onNodeWithText(text).performClick(); compose.settle() }
 
     @Test fun panic() {
+        RuntimeEnvironment.setQualifiers("+night")
         val s = ActivityScenario.launch<PanicActivity>(PanicActivity.intent(ApplicationProvider.getApplicationContext()))
         compose.settle()
         compose.mainClock.advanceTimeBy(3_000) // most of the way through an in-breath

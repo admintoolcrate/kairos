@@ -95,6 +95,18 @@ class Screenshots {
     @Test fun dark_panic() { RuntimeEnvironment.setQualifiers("+night"); panicSet("dark-panic") }
     @Test fun dark_main() { RuntimeEnvironment.setQualifiers("+night"); mainSet("dark-main") }
 
+    /** The accents (docs/family-look.md): Tide at night, Slate by day. */
+    @Test fun accent_tide_dark() {
+        RuntimeEnvironment.setQualifiers("+night")
+        runBlocking { prefs.update { it.copy(accent = app.kairos.ui.theme.AccentTheme.Tide) } }
+        mainSet("tide-dark-main")
+    }
+
+    @Test fun accent_slate_panic() {
+        runBlocking { prefs.update { it.copy(accent = app.kairos.ui.theme.AccentTheme.Slate) } }
+        panicSet("slate-panic")
+    }
+
     @Test fun large_font_panic() { RuntimeEnvironment.setFontScale(2f); panicSet("big-panic") }
     @Test fun large_font_main() { RuntimeEnvironment.setFontScale(2f); mainSet("big-main") }
 

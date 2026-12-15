@@ -10,6 +10,7 @@ serialised whole). App-lock secrets are kept apart and never exported.
 | Section → page | Setting | Default | Stored as | Exported |
 |---|---|---|---|---|
 | Appearance → Theme and widget | Theme: Light · Dark (follows the phone until chosen) | Follows the phone | `theme` | Yes |
+| | Accent: Mono · Slate · Sage · Dusk · Tide | Mono | `accent` | Yes |
 | | Cover on opening | Off | `coverAtStart` | Yes |
 | | Widget transparency, 0–100 % in steps of 10 | 0 % | `widgetTransparency` | Yes |
 | Breathing | Breathe in / Breathe out (out always longer, never a hold) | 4 / 6 s | `inhale`, `exhale` | Yes |

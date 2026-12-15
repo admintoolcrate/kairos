@@ -19,8 +19,8 @@ Not published (excluded in `_config.yml`): `family-look.md` and the Play draftin
 
 ## Config (`docs/_config.yml`)
 
-Title, tagline, description, `repo` (GitHub), `kofi`, the app's colours `cloth` `#0F2628` and
-`foil` `#8FD3D3` (the only place the site's colours come from), `theme_key` (remembers the
+Title, tagline, description, `repo` (GitHub), `kofi`, `cloth` and `foil` (kept, but no longer
+used: the sites are black and white), `theme_key` (remembers the
 light/dark toggle), and `family`: name, URL, mark and one line for each of the five apps
 (the app's About page lists the same four others, from `ui/settings/SettingsScreens.kt`, `About.family`).
 

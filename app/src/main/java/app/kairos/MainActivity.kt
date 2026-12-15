@@ -85,10 +85,10 @@ class MainActivity : FragmentActivity() {
             LaunchedEffect(settings?.lockAfterMinutes) {
                 settings?.let { lock.graceMillis = LockTimer.graceMillis(it.lockAfterMinutes) }
             }
-            KairosTheme(settings?.theme ?: ThemeMode.System, settings?.motion ?: MotionPref.System) {
+            KairosTheme(settings?.theme ?: ThemeMode.System, settings?.motion ?: MotionPref.System, settings?.accent ?: app.kairos.ui.theme.AccentTheme.Mono) {
                 Surface(Modifier.fillMaxSize()) {
                   app.kairos.ui.components.CoverGate(
-                    app.kairos.ui.components.KairosCover,
+                    app.kairos.ui.components.KairosIdentity,
                     launched = coverLaunch,
                     wanted = settings?.coverAtStart,
                     page = MaterialTheme.colorScheme.background,

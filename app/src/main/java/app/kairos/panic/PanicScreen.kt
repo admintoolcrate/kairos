@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -104,11 +106,12 @@ private fun PageBar(current: PanicPage, onGo: (PanicPage) -> Unit) {
             Surface(
                 onClick = { onGo(p) },
                 modifier = Modifier.weight(1f).heightIn(min = 64.dp).semantics { selected = on },
-                shape = TileShape,
-                color = if (on) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
-                border = if (on) BorderStroke(1.dp, MaterialTheme.colorScheme.secondary) else null,
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surface,
             ) {
-                Box(contentAlignment = Alignment.Center) {
+                // The family's navigation (docs/family-look.md): the chosen place is ink with a
+                // 2 dp accent bar under its label; the others are muted. No filled indicator.
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     // Four labels share one row: let them grow with the font size only so far,
                     // so a word is never broken in two. The pages themselves scale fully.
                     val scale = LocalDensity.current.fontScale
@@ -116,9 +119,14 @@ private fun PageBar(current: PanicPage, onGo: (PanicPage) -> Unit) {
                     Text(
                         p.label,
                         style = base.copy(fontSize = base.fontSize * (minOf(scale, 1.3f) / scale)),
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = if (on) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         softWrap = false,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Box(
+                        Modifier.width(28.dp).height(2.dp)
+                            .background(if (on) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent),
                     )
                 }
             }

@@ -64,7 +64,7 @@ fun KairosNav(
     }
 
     val reduced = LocalReducedMotion.current
-    val ms = if (reduced) 0 else 180
+    val ms = if (reduced) 0 else 200
     NavHost(
         nav, startDestination = start,
         enterTransition = { fadeIn(tween(ms)) }, exitTransition = { fadeOut(tween(ms)) },

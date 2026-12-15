@@ -2,6 +2,14 @@
 
 Newest first. One entry per merged change, in plain words. Dates are when the work was committed.
 
+## 2026-12-15
+- The new family look ("precise and quiet"): black and white with five accents (Mono, Slate, Sage,
+  Dusk, Tide) under Appearance, Mono until chosen, kept as `accent`; Geist and Geist Mono instead of
+  EB Garamond and Inter; 10 dp buttons, 4 dp chips, 14 dp cards; no rules under titles. Home starts
+  with the header row; the cover on opening is true black (still off by default). The urge timer is
+  a mono figure over a 4 dp bar; the one-minute breathing shows its six rounds as ticks. The widget
+  uses the accent's tint. Store screenshots lead with dark; Play graphics are white on black.
+
 ## 2026-12-14
 - Call page: one calm line under the support line, "Support lines have their own hours and call
   costs.", instead of listing hours per country. Settings no longer calls every built-in line free.

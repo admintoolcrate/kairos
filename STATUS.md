@@ -4,12 +4,12 @@ Read `CLAUDE.md` (conventions, safety rules, workflow) and `docs/family-look.md`
 ToolCrate design language) first. This page is the to-do list; update or delete it as work lands.
 
 ## Branches
-- **`main`** has everything: the app, the family look (teal cloth `#0F2628`, aqua foil `#8FD3D3`),
+- **`main`** has everything: the app, the family look,
   the privacy settings and the checked support lines. The website (kairos.toolcrate.cc) deploys from
   it. Work happens on short branches merged by pull request once CI is green.
-- **Design is on hold** while the family look is reworked in `admintoolcrate/toolcrate-family`
-  (black-and-white with switchable accents). No colour, font or layout changes here until it lands;
-  the shared files arrive by that repo's sync pull requests (`family/sync`).
+- **The new family look** ("precise and quiet": black and white, five accents, Geist) is on
+  `claude/new-look-kairos`, in a pull request waiting for the owner. Shared files arrive only by
+  toolcrate-family's sync pull requests.
 - **Stale branches** (not deleted; the owner decides): fully merged into `main`:
   `claude/kairos-android-architecture-ap2l0b`, `claude/keen-johnson-d558ax`,
   `claude/intelligent-bohr-hgyu1x`, `claude/awesome-keller-2ax1go`, `claude/admiring-tesla-cjy5sl`.

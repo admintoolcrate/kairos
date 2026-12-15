@@ -2,7 +2,12 @@ package app.kairos.ui.theme
 
 import android.provider.Settings
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -19,47 +24,56 @@ enum class MotionPref { System, Reduced, Full }
 /** True when animations should be replaced by still images and text. */
 val LocalReducedMotion = staticCompositionLocalOf { false }
 
-private val LightColors = lightColorScheme(
-    primary = Mono.Accent, onPrimary = Mono.OnAccent,
-    primaryContainer = Mono.Tint, onPrimaryContainer = Mono.Ink,
-    secondary = Mono.Ink, onSecondary = Mono.Page,
-    secondaryContainer = Mono.Tint, onSecondaryContainer = Mono.Ink,
-    tertiary = Mono.Accent, onTertiary = Mono.OnAccent,
-    tertiaryContainer = Mono.Tint, onTertiaryContainer = Mono.Ink,
-    background = Mono.Page, onBackground = Mono.Ink,
-    surface = Mono.Page, onSurface = Mono.Ink,
-    surfaceVariant = Mono.Raised, onSurfaceVariant = Mono.Muted,
-    surfaceContainerLowest = Mono.Page, surfaceContainerLow = Mono.Card,
-    surfaceContainer = Mono.Page, surfaceContainerHigh = Mono.High, surfaceContainerHighest = Mono.Raised,
-    outline = Mono.Line, outlineVariant = Mono.Hairline,
-    // No red: an error is said in words, in ink.
-    error = Mono.Ink, onError = Mono.Page, errorContainer = Mono.Tint, onErrorContainer = Mono.Ink,
-    inverseSurface = Mono.Ink, inverseOnSurface = Mono.Page, inversePrimary = Mono.NightAccent,
-    surfaceTint = Mono.Page, scrim = Mono.Ink,
+/** Family shapes: 4 dp chips, 10 dp buttons and fields, 14 dp cards, 20 dp sheets (docs/family-look.md). */
+val KairosShapes = Shapes(
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(10.dp),
+    large = RoundedCornerShape(14.dp),
+    extraLarge = RoundedCornerShape(20.dp),
 )
 
-private val DarkColors = darkColorScheme(
-    primary = Mono.NightAccent, onPrimary = Mono.NightOnAccent,
-    primaryContainer = Mono.NightTint, onPrimaryContainer = Mono.NightInk,
-    secondary = Mono.NightInk, onSecondary = Mono.NightPage,
-    secondaryContainer = Mono.NightTint, onSecondaryContainer = Mono.NightInk,
-    tertiary = Mono.NightAccent, onTertiary = Mono.NightOnAccent,
-    tertiaryContainer = Mono.NightTint, onTertiaryContainer = Mono.NightInk,
-    background = Mono.NightPage, onBackground = Mono.NightInk,
-    surface = Mono.NightPage, onSurface = Mono.NightInk,
-    surfaceVariant = Mono.NightRaised, onSurfaceVariant = Mono.NightMuted,
-    surfaceContainerLowest = Mono.NightPage, surfaceContainerLow = Mono.NightCard,
-    surfaceContainer = Mono.NightPage, surfaceContainerHigh = Mono.NightHigh, surfaceContainerHighest = Mono.NightRaised,
-    outline = Mono.NightLine, outlineVariant = Mono.NightHairline,
-    error = Mono.NightInk, onError = Mono.NightPage, errorContainer = Mono.NightTint, onErrorContainer = Mono.NightInk,
-    inverseSurface = Mono.NightInk, inverseOnSurface = Mono.NightPage, inversePrimary = Mono.Accent,
-    surfaceTint = Mono.NightPage, scrim = Mono.NightPage,
-)
+/** The `off` colour: an empty tick, an empty progress bar. */
+val LocalOff = staticCompositionLocalOf { Mono.Off }
+
+/** The Material colour roles for [dark] and [accent] (docs/family-look.md, "Colour"). */
+fun kairosColors(dark: Boolean, accent: AccentTheme): ColorScheme {
+    val primary = accent.accent(dark)
+    val tint = accent.tint(dark)
+    val page = Mono.page(dark)
+    val ink = Mono.ink(dark)
+    fun scheme(card: Color, raised: Color, high: Color, muted: Color, line: Color, hairline: Color) =
+        (if (dark) darkColorScheme() else lightColorScheme()).copy(
+            primary = primary, onPrimary = page,
+            primaryContainer = tint, onPrimaryContainer = ink,
+            secondary = ink, onSecondary = page,
+            secondaryContainer = tint, onSecondaryContainer = ink,
+            tertiary = primary, onTertiary = page,
+            tertiaryContainer = tint, onTertiaryContainer = ink,
+            background = page, onBackground = ink,
+            surface = page, onSurface = ink,
+            surfaceVariant = raised, onSurfaceVariant = muted,
+            surfaceContainerLowest = page, surfaceContainerLow = card,
+            surfaceContainer = page, surfaceContainerHigh = high, surfaceContainerHighest = raised,
+            surfaceBright = page, surfaceDim = page,
+            outline = line, outlineVariant = hairline,
+            // No red: an error is said in words, in ink.
+            error = ink, onError = page, errorContainer = tint, onErrorContainer = ink,
+            inverseSurface = ink, inverseOnSurface = page, inversePrimary = accent.accent(!dark),
+            surfaceTint = page, scrim = Color.Black,
+        )
+    return if (dark) {
+        scheme(Mono.NightCard, Mono.NightRaised, Mono.NightHigh, Mono.NightMuted, Mono.NightLine, Mono.NightHairline)
+    } else {
+        scheme(Mono.Card, Mono.Raised, Mono.High, Mono.Muted, Mono.Line, Mono.Hairline)
+    }
+}
 
 @Composable
 fun KairosTheme(
     mode: ThemeMode = ThemeMode.System,
     motion: MotionPref = MotionPref.System,
+    accent: AccentTheme = AccentTheme.Mono,
     content: @Composable () -> Unit,
 ) {
     val dark = when (mode) {
@@ -76,10 +90,11 @@ fun KairosTheme(
         MotionPref.Reduced -> true
         MotionPref.Full -> false
     }
-    CompositionLocalProvider(LocalReducedMotion provides reduced) {
+    CompositionLocalProvider(LocalReducedMotion provides reduced, LocalOff provides Mono.off(dark)) {
         MaterialTheme(
-            colorScheme = if (dark) DarkColors else LightColors,
+            colorScheme = remember(dark, accent) { kairosColors(dark, accent) },
             typography = KairosTypography,
+            shapes = KairosShapes,
             content = content,
         )
     }
