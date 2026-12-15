@@ -73,8 +73,16 @@ class UrgeViewModel @Inject constructor(
         set(_ui.value.copy(timer = it.resume(at).extend(UrgeTimer.EXTEND_MINUTES * 60_000L, at)))
     }
 
-    /** Finished or ended early: ask how it went (optional). */
-    fun toOutcome() = set(_ui.value.copy(stage = UrgeStage.Outcome))
+    /**
+     * Finished or ended early: ask how it went (optional). The session ends here, so an urge
+     * given time still counts in History if the person leaves without answering.
+     */
+    fun toOutcome() {
+        val ui = _ui.value
+        val planned = ui.timer?.let { (it.durationMillis / 60_000L).toInt() }
+        ui.sessionId?.let { id -> viewModelScope.launch { runCatching { sessions.finish(id, null, planned) } } }
+        set(ui.copy(stage = UrgeStage.Outcome))
+    }
 
     fun answer(outcome: Outcome) {
         val ui = _ui.value
@@ -89,12 +97,6 @@ class UrgeViewModel @Inject constructor(
         val id = _ui.value.sessionId
         if (intensity != null && id != null) viewModelScope.launch { runCatching { sessions.setIntensity(id, intensity) } }
         set(_ui.value.copy(stage = UrgeStage.Done))
-    }
-
-    /** Leaving mid-way still records the session as ended, with no outcome. */
-    fun abandon() {
-        val ui = _ui.value
-        if (ui.stage == UrgeStage.Running) ui.sessionId?.let { id -> viewModelScope.launch { runCatching { sessions.finish(id, null) } } }
     }
 
     private fun set(ui: UrgeUi) {

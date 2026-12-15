@@ -22,8 +22,10 @@ import app.kairos.data.Prefs
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -42,6 +44,7 @@ class MainFlowTest {
     @get:Rule(order = 1) val compose = createEmptyComposeRule()
 
     @Inject lateinit var prefs: Prefs
+    @Inject lateinit var sessions: app.kairos.data.SessionRepository
 
     @Before fun setUp() {
         hilt.inject()
@@ -210,6 +213,24 @@ class MainFlowTest {
         compose.onNodeWithText("Skip").performClick()
         compose.settle()
         compose.onNodeWithText("It passed.").assertExists()
+    }
+
+    @Test fun `an urge left at the question still counts as given time`() {
+        prefs.skipOnboarding()
+        val scenario = launch()
+        compose.onNodeWithText("Ride out an urge").performClick(); compose.settle()
+        compose.onNodeWithText("Start").performClick(); compose.settle()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMinutes(10))
+        compose.settle()
+        compose.onNodeWithText("How did it go?").performClick(); compose.settle()
+        compose.onNodeWithText("Did the urge pass?").assertExists()
+        // No answer: the person just goes back.
+        scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        compose.settle(20)
+        val urge = runBlocking { sessions.history.first() }.single { it.mode == app.kairos.data.Mode.Urge }
+        assertTrue(urge.endedAt != null)
+        assertEquals(null, urge.outcome)
+        assertEquals(10, urge.plannedMinutes)
     }
 
     @Test fun `hide in recent apps blanks the switcher, and the app lock keeps it on`() {
