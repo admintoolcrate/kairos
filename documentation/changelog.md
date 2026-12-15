@@ -3,6 +3,9 @@
 Newest first. One entry per merged change, in plain words. Dates are when the work was committed.
 
 ## 2026-12-15
+- Urge mode: the session ends when the timer is done (or ended early), so an urge given time counts
+  in History even if the person leaves without answering "Did the urge pass?". Removes an unused
+  `abandon()` that claimed to do this.
 - Both breathing guides show how to follow by touch when Gentle taps is on and the phone
   has a vibrator. Two still rings frame the circle. Changing taps or motion mid-breath no
   longer repeats a tap. The website and Play listing explain the optional cue.
