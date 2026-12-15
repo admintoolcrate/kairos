@@ -15,8 +15,10 @@ class Haptics(context: Context) {
         context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
     }
 
+    val available = runCatching { vibrator?.hasVibrator() == true }.getOrDefault(false)
+
     fun tick() {
-        val v = vibrator?.takeIf { it.hasVibrator() } ?: return
+        val v = vibrator?.takeIf { available } ?: return
         runCatching {
             if (Build.VERSION.SDK_INT >= 29) {
                 v.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK))

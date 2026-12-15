@@ -90,6 +90,20 @@ class Screenshots {
         tap("I'm done"); shoot(s, "$prefix-4-urge-outcome")
     }
 
+    @Test fun reduced_motion_breathing() {
+        runBlocking { prefs.update { it.copy(motion = app.kairos.ui.theme.MotionPref.Reduced) } }
+        val s = panic()
+        compose.settle()
+        shoot(s, "reduced-breathe")
+    }
+
+    @Test fun urge_breathing() {
+        prefs.skipOnboarding()
+        val s = main()
+        tap("Ride out an urge"); tap("Start"); tap("Breathe for a minute")
+        shoot(s, "urge-breathe")
+    }
+
     @Test fun light_panic() = panicSet("light-panic")
     @Test fun light_main() = mainSet("light-main")
 

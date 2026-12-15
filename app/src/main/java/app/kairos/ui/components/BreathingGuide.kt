@@ -66,12 +66,14 @@ fun BreathingGuide(
     val reduced = LocalReducedMotion.current
     val context = LocalContext.current
     val buzz = remember(context) { Haptics(context) }
+    val taps by rememberUpdatedState(haptics && buzz.available)
     val finished by rememberUpdatedState(onFinished)
     var elapsed by remember(pattern) { mutableLongStateOf(0L) }
 
-    LaunchedEffect(pattern, reduced, haptics, breaths) {
+    LaunchedEffect(pattern, reduced, breaths) {
         var start = -1L
-        var last = 0L
+        // A motion change resumes the current phase without replaying its tap.
+        var last = elapsed
         while (true) {
             val now = if (reduced) {
                 delay(200); System.nanoTime() / 1_000_000
@@ -80,7 +82,7 @@ fun BreathingGuide(
             }
             if (start < 0) start = now - elapsed
             val t = now - start
-            if (haptics && engine.phaseChangedBetween(last, t)) buzz.tick()
+            if (taps && engine.phaseChangedBetween(last, t)) buzz.tick()
             last = t
             elapsed = t
             if (breaths != null && t >= engine.durationOf(breaths)) {
@@ -98,14 +100,16 @@ fun BreathingGuide(
         Box(Modifier.size(circleSize).semantics { contentDescription = "Breathing circle" }, contentAlignment = Alignment.Center) {
             Canvas(Modifier.size(circleSize)) {
                 val maxR = size.minDimension / 2
+                val innerR = maxR * 0.72f
                 val minR = maxR * 0.42f
                 drawCircle(line, radius = maxR - 1.dp.toPx(), style = Stroke(1.dp.toPx()))
-                val r = if (reduced) maxR * 0.72f else minR + (maxR - minR) * frame.expansion
+                drawCircle(line, radius = maxR * 0.86f, style = Stroke(1.dp.toPx()))
+                val r = if (reduced) innerR else minR + (innerR - minR) * frame.expansion
                 drawCircle(fill, radius = r)
                 drawCircle(ink, radius = r, style = Stroke(2.dp.toPx()))
             }
         }
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(16.dp))
         Text(
             frame.phase.word(),
             style = phaseStyle,
@@ -121,6 +125,15 @@ fun BreathingGuide(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 // The count changes every second; TalkBack hears only the phase words.
                 modifier = Modifier.clearAndSetSemantics { },
+            )
+        }
+        if (taps) {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                "You can rest your thumb on the circle. A soft tap marks each change.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
             )
         }
         if (breaths != null) {

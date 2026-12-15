@@ -20,7 +20,8 @@ Rules for all store text: no medical claims, no diagnosis, no "treats", "cures",
 >
 > **Panic**
 > Very large text and nothing to choose. Breathe with a slow circle, longer out than in, and
-> never holding your breath. Walk through 5-4-3-2-1 grounding, one prompt at a time. Read
+> never holding your breath. Optional gentle taps mark each change so you can follow with
+> your eyes closed. Walk through 5-4-3-2-1 grounding, one prompt at a time. Read
 > cards you wrote earlier, in your own words. One tap puts the number of someone you trust, a
 > support line or emergency services in your phone's dialer.
 >
