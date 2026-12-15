@@ -82,7 +82,7 @@ class StoreScreenshots {
         val s = ActivityScenario.launch<MainActivity>(Intent(ApplicationProvider.getApplicationContext(), MainActivity::class.java))
         compose.settle()
         shoot(s, "0-home")
-        tap("An urge"); tap("Start")
+        tap("Ride out an urge"); tap("Start")
         compose.mainClock.advanceTimeBy(1_000)
         shoot(s, "2-urge")
     }

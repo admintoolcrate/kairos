@@ -2,6 +2,7 @@ package app.kairos.ui
 
 import android.content.Intent
 import android.os.Looper
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
@@ -125,17 +127,42 @@ class MainFlowTest {
         compose.onNode(cover).performSemanticsAction(SemanticsActions.OnClick)
         compose.settle(10)
         compose.onAllNodes(cover).assertCountEquals(0)
-        compose.onNodeWithText("What's here right now?").assertExists()
+        compose.onNodeWithText("Panic help").assertExists()
+    }
+
+    @Config(qualifiers = "w320dp-h568dp-xxhdpi", fontScale = 2f)
+    @Test fun `large text keeps both doors actionable and history protected`() {
+        prefs.skipOnboarding()
+        prefs.lockWithPin()
+        launch()
+        compose.onNodeWithText("Ride out an urge").assertHasClickAction()
+        compose.onNodeWithText("Panic help").assertHasClickAction()
+        compose.onNodeWithText("Call someone you trust").assertHasClickAction()
+        compose.onNodeWithContentDescription("History").performClick()
+        compose.settle()
+        compose.onNodeWithText("Locked").assertExists()
+    }
+
+    @Test fun `locked home opens breathing directly`() {
+        prefs.skipOnboarding()
+        prefs.lockWithPin()
+        val scenario = launch()
+        compose.onNodeWithText("Panic help").performClick()
+        scenario.onActivity {
+            val started = shadowOf(it).nextStartedActivity
+            assertEquals(app.kairos.panic.PanicActivity::class.java.name, started.component?.className)
+            assertEquals("app.kairos.PANIC", started.action)
+        }
     }
 
     @Test fun `app lock guards settings but never home or urge mode`() {
         prefs.skipOnboarding()
         prefs.lockWithPin()
         launch()
-        compose.onNodeWithText("What's here right now?").assertExists()
+        compose.onNodeWithText("Panic help").assertExists()
         compose.onAllNodesWithText("Locked").assertCountEquals(0)
 
-        compose.onNodeWithText("An urge").performClick()
+        compose.onNodeWithText("Ride out an urge").performClick()
         compose.settle()
         compose.onNodeWithText("Ride it out").assertExists()
         compose.onAllNodesWithText("Locked").assertCountEquals(0)
@@ -145,7 +172,7 @@ class MainFlowTest {
         prefs.skipOnboarding()
         prefs.lockWithPin()
         launch()
-        compose.onNodeWithText("Settings").performClick()
+        compose.onNodeWithContentDescription("Settings").performClick()
         compose.settle()
         compose.onNodeWithText("Locked").assertExists()
         compose.onNode(hasSetTextAction()).performTextInput("1111")
@@ -161,7 +188,7 @@ class MainFlowTest {
     @Test fun `an urge timer runs out quietly and asks, without requiring, how it went`() {
         prefs.skipOnboarding()
         launch()
-        compose.onNodeWithText("An urge").performClick()
+        compose.onNodeWithText("Ride out an urge").performClick()
         compose.settle()
         compose.onNodeWithText("Start").performClick()
         compose.settle()
@@ -189,7 +216,7 @@ class MainFlowTest {
         prefs.skipOnboarding()
         val scenario = launch()
         assertEquals(false, scenario.secure())
-        compose.onNodeWithText("Settings").performClick()
+        compose.onNodeWithContentDescription("Settings").performClick()
         compose.settle()
         compose.onNodeWithText("Hide in recent apps").performSemanticsAction(SemanticsActions.OnClick)
         compose.settle()
@@ -207,7 +234,7 @@ class MainFlowTest {
         prefs.skipOnboarding()
         prefs.lockWithPin()
         launch()
-        compose.onNodeWithText("Settings").performClick()
+        compose.onNodeWithContentDescription("Settings").performClick()
         compose.settle()
         compose.onNode(hasSetTextAction()).performTextInput(TEST_PIN)
         compose.onNodeWithText("Unlock").performClick()

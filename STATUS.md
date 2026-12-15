@@ -1,4 +1,4 @@
-# Kairos: where things stand (14 December 2026)
+# Kairos: where things stand (15 December 2026)
 
 Read `CLAUDE.md` (conventions, safety rules, workflow) and `docs/family-look.md` (the shared
 ToolCrate design language) first. This page is the to-do list; update or delete it as work lands.
@@ -7,9 +7,8 @@ ToolCrate design language) first. This page is the to-do list; update or delete 
 - **`main`** has everything: the app, the family look,
   the privacy settings and the checked support lines. The website (kairos.toolcrate.cc) deploys from
   it. Work happens on short branches merged by pull request once CI is green.
-- **The new family look** ("precise and quiet": black and white, five accents, Geist) is on
-  `claude/new-look-kairos`, in a pull request waiting for the owner. Shared files arrive only by
-  toolcrate-family's sync pull requests.
+- The family look and breath opening landed in #20–22. Shared files come from toolcrate-family.
+- `kairos/two-door-home` adds the two doors, a direct link to Call and a panic-only tile. Verify the tile after an urge with the phone locked and app lock enabled.
 - **Stale branches** (not deleted; the owner decides): fully merged into `main`:
   `claude/kairos-android-architecture-ap2l0b`, `claude/keen-johnson-d558ax`,
   `claude/intelligent-bohr-hgyu1x`, `claude/awesome-keller-2ax1go`, `claude/admiring-tesla-cjy5sl`.
@@ -41,6 +40,20 @@ ToolCrate design language) first. This page is the to-do list; update or delete 
   pause and breathe"; two urge messages ("…crest and fall, like a wave", "It will move on")
   replaced. `CopyTest` now bans those phrases.
 
+## Two-door home verification
+- The two doors keep fixed positions. History and Settings are in the header and still use
+  the app lock. The link opens Call without dialing. Dusk matches the site for new installs.
+- Debug build passed with 101 tests and no skips. Automated checks cover onboarding, home, direct and repeat panic requests, the Glance
+  widget, the API 35 tile and the panic shortcut. See the [entry map](documentation/app/architecture.md#panic-entry-coverage).
+- Reviewed Robolectric screenshots in light and dark and at 2× text. Refreshed all six
+  store images on the site. Chromium checks used a local Liquid render at 320, 390 and
+  1280 px, including reduced motion.
+- Emulator and physical phone were both unavailable. Verify all four routes on a locked
+  phone after an urge, including the older tile path. Check real TalkBack phase speech,
+  gentle taps, large text, reduced motion and both cold starts under two seconds.
+- Next app milestone after device verification is eyes-closed breathing guidance with the
+  existing Gentle taps switch, longer exhale and no hold.
+
 ## Open in the app
 - **About text (owner's choice):** the "let a wave pass" promise is gone; the owner may still add the
   verified Phaedrus 272a line (Fowler, public domain), “a knowledge of the times for speaking and
@@ -59,7 +72,6 @@ ToolCrate design language) first. This page is the to-do list; update or delete 
 - Support lines: all 22 checked on each service's own site on 14 December
   (`documentation/app/support-lines.md`); re-check before each release. Hours and costs are covered
   by one line on the Call page rather than listed per country.
-- Redraw the store screenshots before release: the Call page gained that line.
 - On-device checks in CLAUDE.md: cold start < 2 s, tile over the lock screen, TalkBack, 2x font.
 
 ## Environment notes

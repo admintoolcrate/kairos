@@ -26,16 +26,14 @@ import javax.inject.Singleton
 /** Everything the user has chosen. Secrets (PIN hash, salt) are kept out of exports. */
 @Serializable
 data class Settings(
-    /** Null until a mode has actually been used. */
-    val lastMode: Mode? = null,
     val urgeMinutes: Int = 10,
     val inhaleSeconds: Int = BreathPattern.Default.inhaleSeconds,
     val exhaleSeconds: Int = BreathPattern.Default.exhaleSeconds,
     val haptics: Boolean = true,
     val motion: MotionPref = MotionPref.System,
     val theme: ThemeMode = ThemeMode.System,
-    /** The accent theme (docs/family-look.md); Mono until chosen. The widget follows it. */
-    val accent: AccentTheme = AccentTheme.Mono,
+    /** The accent theme (docs/family-look.md); Dusk until chosen. The widget follows it. */
+    val accent: AccentTheme = AccentTheme.Dusk,
     /** How see-through the widget's background is, 0 to 100 percent, in steps of 10. */
     val widgetTransparency: Int = 0,
     /**
@@ -68,7 +66,6 @@ data class LockSecrets(val enabled: Boolean, val biometric: Boolean, val pinHash
 class Prefs @Inject constructor(private val store: DataStore<Preferences>) {
 
     private object K {
-        val lastMode = stringPreferencesKey("lastMode")
         val urgeMinutes = intPreferencesKey("urgeMinutes")
         val inhale = intPreferencesKey("inhale")
         val exhale = intPreferencesKey("exhale")
@@ -96,7 +93,7 @@ class Prefs @Inject constructor(private val store: DataStore<Preferences>) {
 
     /**
      * The stored choices, or none if the file can't be read (a corrupt or unreadable file throws
-     * an IOException). Panic help, the tile and the widget read settings through this, so a bad
+     * an IOException). Panic help and the widget read settings through this, so a bad
      * file falls back to the built-in defaults instead of closing the app.
      */
     private val readable: Flow<Preferences> = store.data.catch { e ->
@@ -118,13 +115,9 @@ class Prefs @Inject constructor(private val store: DataStore<Preferences>) {
 
     suspend fun current(): Settings = settings.first()
 
-    /** The mode actually used last, or null on a fresh install (no default filled in). */
-    suspend fun lastUsedMode(): Mode? = current().lastMode
-
     suspend fun update(change: (Settings) -> Settings) {
         store.edit { p ->
             val s = change(p.toSettings())
-            s.lastMode?.let { p[K.lastMode] = it.name }
             p[K.urgeMinutes] = s.urgeMinutes
             val pattern = BreathPattern.of(s.inhaleSeconds, s.exhaleSeconds)
             p[K.inhale] = pattern.inhaleSeconds
@@ -158,14 +151,13 @@ class Prefs @Inject constructor(private val store: DataStore<Preferences>) {
     }
 
     private fun Preferences.toSettings() = Settings(
-        lastMode = this[K.lastMode]?.let { n -> Mode.entries.firstOrNull { it.name == n } },
         urgeMinutes = this[K.urgeMinutes] ?: 10,
         inhaleSeconds = this[K.inhale] ?: BreathPattern.Default.inhaleSeconds,
         exhaleSeconds = this[K.exhale] ?: BreathPattern.Default.exhaleSeconds,
         haptics = this[K.haptics] ?: true,
         motion = enumOr(this[K.motion], MotionPref.System),
         theme = enumOr(this[K.theme], ThemeMode.System),
-        accent = enumOr(this[K.accent], AccentTheme.Mono),
+        accent = enumOr(this[K.accent], AccentTheme.Dusk),
         widgetTransparency = (this[K.widgetTransparency] ?: 0).coerceIn(0, 100),
         coverAtStart = this[K.coverAtStart] ?: false,
         crisisName = this[K.crisisName] ?: "",

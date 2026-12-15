@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
@@ -84,7 +85,7 @@ class Screenshots {
         prefs.skipOnboarding()
         val s = main()
         shoot(s, "$prefix-1-home")
-        tap("An urge"); shoot(s, "$prefix-2-urge-choose")
+        tap("Ride out an urge"); shoot(s, "$prefix-2-urge-choose")
         tap("Start"); compose.mainClock.advanceTimeBy(1_000); shoot(s, "$prefix-3-urge-running")
         tap("I'm done"); shoot(s, "$prefix-4-urge-outcome")
     }
@@ -121,7 +122,7 @@ class Screenshots {
         prefs.skipOnboarding()
         withContacts()
         val s = main()
-        tap("Settings"); shoot(s, "settings-1-index")
+        compose.onNodeWithContentDescription("Settings").performClick(); compose.settle(); shoot(s, "settings-1-index")
         tap("Your words"); shoot(s, "settings-2-cards")
     }
 
@@ -130,7 +131,7 @@ class Screenshots {
         prefs.skipOnboarding()
         prefs.lockWithPin()
         val s = main()
-        tap("Settings")
+        compose.onNodeWithContentDescription("Settings").performClick(); compose.settle()
         compose.onNode(androidx.compose.ui.test.hasSetTextAction()).performTextInput(app.kairos.ui.TEST_PIN)
         tap("Unlock"); shoot(s, "$prefix-1-index")
         open("App lock"); shoot(s, "$prefix-2-lock")

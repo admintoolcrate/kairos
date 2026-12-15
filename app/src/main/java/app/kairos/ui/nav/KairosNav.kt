@@ -49,6 +49,7 @@ fun KairosNav(
     nav: NavHostController,
     start: String,
     onPanic: () -> Unit,
+    onCall: () -> Unit,
     onOnboarded: () -> Unit,
     stagira: StagiraOffer?,
     stagiraInstalled: Boolean,
@@ -74,6 +75,7 @@ fun KairosNav(
             HomeScreen(
                 onUrge = { nav.navigate(Routes.urge()) },
                 onPanic = onPanic,
+                onCall = onCall,
                 onHistory = { nav.navigate(Routes.History) },
                 onSettings = { nav.navigate(SettingsRoutes.Index) },
             )

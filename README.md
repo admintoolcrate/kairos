@@ -18,7 +18,7 @@ breathing, call your local emergency number.
 
 ## Getting there fast
 
-Home-screen widget, a Quick Settings tile (works from the lock screen), and app
+Home-screen widget, a Quick Settings tile for panic help (works from the lock screen), and app
 shortcuts for panic help or a 10/20 minute urge timer. Panic help is never behind
 the optional app lock.
 

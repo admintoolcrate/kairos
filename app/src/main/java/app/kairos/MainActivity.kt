@@ -63,7 +63,7 @@ class MainActivity : FragmentActivity() {
         runCatching { stagiraLauncher.launch(StagiraBridge.intent()) }
     }
 
-    /** A pending deep link (from the widget, tile or a shortcut) to act on once composed. */
+    /** A pending deep link (from the widget or a shortcut) to act on once composed. */
     private var pending by mutableStateOf<String?>(null)
     private var launchedPlain = false
     private var coverLaunch = false
@@ -85,7 +85,7 @@ class MainActivity : FragmentActivity() {
             LaunchedEffect(settings?.lockAfterMinutes) {
                 settings?.let { lock.graceMillis = LockTimer.graceMillis(it.lockAfterMinutes) }
             }
-            KairosTheme(settings?.theme ?: ThemeMode.System, settings?.motion ?: MotionPref.System, settings?.accent ?: app.kairos.ui.theme.AccentTheme.Mono) {
+            KairosTheme(settings?.theme ?: ThemeMode.System, settings?.motion ?: MotionPref.System, settings?.accent ?: app.kairos.ui.theme.AccentTheme.Dusk) {
                 Surface(Modifier.fillMaxSize()) {
                   app.kairos.ui.components.CoverGate(
                     app.kairos.ui.components.KairosIdentity,
@@ -93,7 +93,7 @@ class MainActivity : FragmentActivity() {
                     wanted = settings?.coverAtStart,
                     page = MaterialTheme.colorScheme.background,
                   ) {
-                    // From a widget, tile or shortcut: straight to Home and on. From the launcher:
+                    // From a widget or shortcut: straight to Home and on. From the launcher:
                     // wait the few ms for settings, so a first run opens on the welcome, not Home.
                     val start = when {
                         !launchedPlain -> Routes.Home
@@ -107,6 +107,7 @@ class MainActivity : FragmentActivity() {
                     KairosNav(
                         nav, first,
                         onPanic = ::openPanic,
+                        onCall = { startActivity(PanicActivity.callIntent(this@MainActivity)) },
                         onOnboarded = { scope.launch { prefs.update { it.copy(onboardingDone = true) } } },
                         stagira = if (stagiraInstalled && settings?.stagira == true) StagiraOffer(::recordInStagira) else null,
                         stagiraInstalled = stagiraInstalled,

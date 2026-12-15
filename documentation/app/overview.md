@@ -27,7 +27,7 @@ out 6 by default; never a hold) with four pages, no menus:
 
 ## Other screens (`MainActivity`)
 
-- **Home**: two large cards, An urge and Panic, plus History and Settings.
+- **Home**: two large cards, Ride out an urge and Panic help, with History and Settings in the header. Call someone you trust opens the Call page without dialing.
 - **Onboarding** (first launch from the launcher): welcome, the disclaimer (can't be skipped),
   "Where are you?" (country, for the support line and emergency number), then optional set-up
   shortcuts: write your own cards, add someone to call, check the support line, add the tile or widget.
@@ -44,7 +44,7 @@ out 6 by default; never a hold) with four pages, no menus:
 |---|---|---|
 | Launcher icon | Home (or onboarding) | Optional cover first |
 | App shortcuts (`res/xml/shortcuts.xml`) | Panic help; a 10 or 20 minute urge timer | Long-press the icon |
-| Quick Settings tile (`entry/KairosTileService.kt`) | The mode used last | Works over the lock screen |
+| Quick Settings tile (`entry/KairosTileService.kt`) | Panic help | Works over the lock screen |
 | Widget (`entry/KairosWidget.kt`) | Two buttons: An urge, Panic | Follows the theme and the transparency setting |
 
 Panic help shows over the lock screen and is **never** behind the app lock. The app lock covers
