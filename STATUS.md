@@ -9,9 +9,14 @@ ToolCrate design language) first. This page is the to-do list; update or delete 
   it. Work happens on short branches merged by pull request once CI is green.
 - The family look and breath opening landed in #20–22. Shared files come from toolcrate-family.
 - PR #24 landed on main with the two doors, a direct link to Call and a panic-only tile. Verify the tile after an urge with the phone locked and app lock enabled.
-- **Stale branches** (not deleted; the owner decides): fully merged into `main`:
+- **Stale branches** (not deleted; the owner decides). Fully merged into `main`:
   `claude/kairos-android-architecture-ap2l0b`, `claude/keen-johnson-d558ax`,
-  `claude/intelligent-bohr-hgyu1x`, `claude/awesome-keller-2ax1go`, `claude/admiring-tesla-cjy5sl`.
+  `claude/intelligent-bohr-hgyu1x`, `claude/awesome-keller-2ax1go`, `claude/admiring-tesla-cjy5sl`,
+  `claude/project-thread-yajjbe`, `claude/panic-survives-bad-data`, `claude/repo-health`,
+  `claude/onboarding-panic-now`, `claude/urge-extend-full-time`, `claude/support-line-note`,
+  `claude/plainer-site-copy`, `claude/new-look-kairos`, `claude/kairos-breath-opening`,
+  `kairos/two-door-home`, `kairos/eyes-closed-breathing`, `docs/specialist-framework`,
+  `family/new-look` (`family/sync` is reused by toolcrate-family's sync).
   Not merged, superseded by toolcrate-family: `ccr-b8a48d60-dtjtr9` (family look tidy),
   `claude/exciting-euler-mjnfev` (Galene in the family), `claude/lyceum-android-journal-rwvg9x`
   (quotation rules), `claude/zen-goodall-2wl491` (README family links).

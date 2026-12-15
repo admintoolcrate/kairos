@@ -36,7 +36,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - name: Tests and debug APK
         run: ./gradlew testDebugUnitTest assembleDebug
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: test-reports
@@ -45,12 +45,12 @@ jobs:
         run: |
           ./gradlew lintDebug
           python3 tools/lint_report.py app/build/reports/lint-results-debug.xml
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: lint-report
           path: app/build/reports/lint-results-debug.*
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: kairos-debug
           path: app/build/outputs/apk/debug/app-debug.apk
@@ -86,7 +86,7 @@ jobs:
           printf '%s' "$UPLOAD_KEYSTORE_BASE64" | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/upload.jks"
           RELEASE_STORE_FILE="$RUNNER_TEMP/upload.jks" ./gradlew bundleRelease
           rm -f "$RUNNER_TEMP/upload.jks"
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         if: env.UPLOAD_KEYSTORE_BASE64 != ''
         with:
           name: kairos-play-bundle
