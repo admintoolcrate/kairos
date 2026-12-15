@@ -10,6 +10,9 @@ Website: https://kairos.toolcrate.cc (source in `docs/`).
   grounding walkthrough, reassurance cards in your own words, and one tap to dial people
   you trust, a support line or emergency services.
 
+On phones with vibration, a gentle tap marks each change between breathing in and out.
+You can follow with your eyes closed, with or without the moving circle.
+
 No ads, no accounts, no analytics. Everything stays on your phone unless you turn on the
 encrypted backup to your own Google Drive.
 

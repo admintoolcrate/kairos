@@ -3,6 +3,9 @@
 Newest first. One entry per merged change, in plain words. Dates are when the work was committed.
 
 ## 2026-12-15
+- Both breathing guides show how to follow by touch when Gentle taps is on and the phone
+  has a vibrator. Two still rings frame the circle. Changing taps or motion mid-breath no
+  longer repeats a tap. The website and Play listing explain the optional cue.
 - Home has two fixed choices, Ride out an urge and Panic help. Call someone you trust opens the Call page. History and Settings stay behind the same lock in the header. The tile always opens breathing, even after an urge. Dusk is the starting accent, matching the website. Existing accent choices stay in place.
 - Website opening: the shared `breath` opening (a circle to breathe with, still with reduced motion)
   replaces the hero; heading "Help, straight from the lock screen.", new lede, facts line and footer

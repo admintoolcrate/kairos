@@ -297,7 +297,7 @@ fun BreathingSettingsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
         QuietButton("Back to 4 in, 6 out", {
             vm.update { it.copy(inhaleSeconds = BreathPattern.Default.inhaleSeconds, exhaleSeconds = BreathPattern.Default.exhaleSeconds) }
         })
-        SwitchRow("Gentle taps", "A soft vibration as each breath turns.", settings.haptics) { on -> vm.update { it.copy(haptics = on) } }
+        SwitchRow("Gentle taps", "A soft tap as each breath turns, so you can follow with your eyes closed.", settings.haptics) { on -> vm.update { it.copy(haptics = on) } }
         SwitchRow("Still circle", "Keep the circle still and change only the words.", settings.motion == MotionPref.Reduced) { on ->
             vm.update { it.copy(motion = if (on) MotionPref.Reduced else MotionPref.System) }
         }

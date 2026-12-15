@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -37,6 +38,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.kairos.engine.CrisisContacts
@@ -73,7 +75,12 @@ fun PanicScreen(vm: PanicViewModel, onDial: (String) -> Unit, onClose: () -> Uni
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (page) {
-                PanicPage.Breathe -> BreathePage(vm)
+                PanicPage.Breathe -> BoxWithConstraints(Modifier.fillMaxSize()) {
+                    // Reserve space for the phase and touch cue above the fixed page bar.
+                    val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+                    val diameter = (maxHeight / scale - 370.dp).coerceIn(160.dp, 260.dp)
+                    BreathePage(vm, diameter)
+                }
                 PanicPage.Ground -> GroundPage(vm)
                 PanicPage.Words -> WordsPage(vm)
                 PanicPage.Call -> CallPage(vm, onDial)
@@ -133,11 +140,12 @@ private fun PageBar(current: PanicPage, onGo: (PanicPage) -> Unit) {
 }
 
 @Composable
-private fun BreathePage(vm: PanicViewModel) {
+private fun BreathePage(vm: PanicViewModel, diameter: Dp) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val pattern = settings.breathPattern
+    val gap = if (diameter < 220.dp) 12.dp else 24.dp
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = gap),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -153,9 +161,9 @@ private fun BreathePage(vm: PanicViewModel) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(24.dp))
-        BreathingGuide(pattern = pattern, haptics = settings.haptics, circleSize = 260.dp, phaseStyle = PanicText.Phase.capped(1.5f))
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(gap))
+        BreathingGuide(pattern = pattern, haptics = settings.haptics, circleSize = diameter, phaseStyle = PanicText.Phase.capped(1.5f))
+        Spacer(Modifier.height(gap))
         QuietButton("Next: grounding", { vm.go(PanicPage.Ground) }, style = PanicText.Button)
     }
 }

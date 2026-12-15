@@ -3,6 +3,13 @@
 Kairos is a free companion for riding out urges, cravings and panic. It is a self-help tool,
 not medical care. Android 8.0 (API 26) and later; package `cc.toolcrate.kairos`.
 
+## Following a breath
+
+In both modes, the words change between Breathe in and Breathe out. TalkBack gets the
+phase as a polite live region and skips the seconds. With Gentle taps on and a vibrator
+available, a tip explains how to follow by touch. Resting a thumb on the circle is optional.
+Taps follow the same phase changes even with the circle still.
+
 ## Two modes
 
 **Urge mode** (`ui/urge/`). Choose 10 or 20 minutes (the usual length is a setting), or start
@@ -18,7 +25,7 @@ out 6 by default; never a hold) with four pages, no menus:
 
 | Page | What's on it |
 |---|---|
-| Breathe | The breathing circle (still circle and words only with reduced motion) |
+| Breathe | The breathing circle (still with reduced motion) |
 | Ground | 5-4-3-2-1: name things you can see, hear, feel… with "Can't find one, move on" |
 | Words | The person's own cards, or the built-in ones (`Defaults.reassuranceCards`) |
 | Call | People to call, the support line for their country (and language, in Belgium and Switzerland; see [support-lines.md](support-lines.md)), and emergency services; each opens the dialer |

@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -117,6 +118,49 @@ class PanicSafetyTest {
         launch()
         compose.onNodeWithText("Breathe with the circle").assertExists()
         compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("Calm tools for hard moments", substring = true)).assertCountEquals(0)
+    }
+
+    private fun vibrator(): org.robolectric.shadows.ShadowVibrator {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val manager = context.getSystemService(android.os.VibratorManager::class.java)
+        return org.robolectric.Shadows.shadowOf(manager.defaultVibrator)
+    }
+
+    @Test fun `gentle taps can be enabled mid breath without replaying the last turn`() {
+        val motor = vibrator()
+        motor.setHasVibrator(true)
+        runBlocking { prefs.update { it.copy(haptics = false) } }
+        launch()
+        val hint = hasText("rest your thumb", substring = true)
+        compose.onNode(hint).assertDoesNotExist()
+        compose.mainClock.advanceTimeBy(4_500)
+        compose.onNodeWithText("Breathe out").assertExists()
+        assertEquals(null, motor.vibrationAttributesFromLastVibration)
+        runBlocking { prefs.update { it.copy(haptics = true) } }
+        compose.settle()
+        compose.onNode(hint).assertExists()
+        assertEquals(null, motor.vibrationAttributesFromLastVibration)
+        compose.mainClock.advanceTimeBy(5_500)
+        compose.onNodeWithText("Breathe in").assertExists()
+        assertTrue(motor.vibrationAttributesFromLastVibration != null)
+    }
+
+    @Config(qualifiers = "w360dp-h640dp-xxhdpi")
+    @Test fun `the whole touch hint fits above the fixed controls on a short phone`() {
+        vibrator().setHasVibrator(true)
+        launch()
+        val hint = compose.onNode(hasText("rest your thumb", substring = true)).getUnclippedBoundsInRoot()
+        val controls = compose.onNodeWithText("I'm okay now").getUnclippedBoundsInRoot()
+        val next = compose.onNodeWithText("Next: grounding").getUnclippedBoundsInRoot()
+        assertTrue(hint.bottom <= next.top)
+        assertTrue(next.bottom <= controls.top)
+    }
+
+    @Test fun `without a vibrator the visual guide still opens without a tap hint`() {
+        vibrator().setHasVibrator(false)
+        launch()
+        compose.onNode(hasText("rest your thumb", substring = true)).assertDoesNotExist()
+        compose.onNodeWithText("Breathe in").assertExists()
     }
 
     @Test fun `breathing only ever says in or out, never hold`() {

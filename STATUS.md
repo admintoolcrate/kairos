@@ -8,7 +8,7 @@ ToolCrate design language) first. This page is the to-do list; update or delete 
   the privacy settings and the checked support lines. The website (kairos.toolcrate.cc) deploys from
   it. Work happens on short branches merged by pull request once CI is green.
 - The family look and breath opening landed in #20–22. Shared files come from toolcrate-family.
-- `kairos/two-door-home` adds the two doors, a direct link to Call and a panic-only tile. Verify the tile after an urge with the phone locked and app lock enabled.
+- PR #24 landed on main with the two doors, a direct link to Call and a panic-only tile. Verify the tile after an urge with the phone locked and app lock enabled.
 - **Stale branches** (not deleted; the owner decides): fully merged into `main`:
   `claude/kairos-android-architecture-ap2l0b`, `claude/keen-johnson-d558ax`,
   `claude/intelligent-bohr-hgyu1x`, `claude/awesome-keller-2ax1go`, `claude/admiring-tesla-cjy5sl`.
@@ -51,8 +51,20 @@ ToolCrate design language) first. This page is the to-do list; update or delete 
 - Emulator and physical phone were both unavailable. Verify all four routes on a locked
   phone after an urge, including the older tile path. Check real TalkBack phase speech,
   gentle taps, large text, reduced motion and both cold starts under two seconds.
-- Next app milestone after device verification is eyes-closed breathing guidance with the
-  existing Gentle taps switch, longer exhale and no hold.
+
+## Eyes-closed breathing
+- `kairos/eyes-closed-breathing` adds the optional thumb tip and concentric rings in
+  panic and urge mode. The same Gentle taps switch controls both. No touch is required.
+- Debug build and all 104 JVM and Robolectric tests passed. New tests cover missing
+  vibration hardware, disabling taps and enabling them mid-breath without replay.
+  Existing app, widget, tile, shortcut and app-lock tests remain green.
+- The 360 × 640 layout test checks the hint and grounding button against the fixed
+  controls. Screenshot review includes light, dark, 2× text, still circle and urge mode.
+  The website uses the updated breathing screenshot. Chromium checks use a local
+  Liquid render at 320, 390 and 1280 px.
+- No emulator or physical device was connected. Next, check on a phone that taps
+  coincide with the spoken phase and the count stays silent. Repeat with reduced
+  motion, Gentle taps off and a custom pace. Complete the entry checks above.
 
 ## Open in the app
 - **About text (owner's choice):** the "let a wave pass" promise is gone; the owner may still add the
