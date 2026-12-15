@@ -58,7 +58,7 @@ fun LockGate(lock: AppLock, secrets: LockSecrets?, onBack: () -> Unit, content: 
         OutlinedTextField(
             value = pin,
             onValueChange = { v -> pin = v.filter { it.isDigit() }.take(8); message = null },
-            label = { Text("PIN") },
+            shape = MaterialTheme.shapes.medium, label = { Text("PIN") },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),

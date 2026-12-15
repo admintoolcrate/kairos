@@ -25,7 +25,7 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.width
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
-import androidx.glance.text.FontFamily
+import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import app.kairos.MainActivity
@@ -44,8 +44,9 @@ import androidx.glance.unit.ColorProvider as FixedColour
 
 /**
  * Two big buttons on the home screen, each one tap from the right place. Drawn the family way
- * (docs/family-look.md): the theme's page colour, as see-through as Settings says, with each
- * button on Kairos's soft teal. Reads cached settings only; falls back to the defaults.
+ * (docs/family-look.md): the theme's page colour, as see-through as Settings says, each button
+ * on the accent theme's tint with ink text, 10 dp corners, the system sans (widgets can't load
+ * Geist). Reads cached settings only; falls back to the defaults.
  */
 class KairosWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Single
@@ -69,11 +70,11 @@ class KairosWidget : GlanceAppWidget() {
         }
         provideContent {
             val page = follow(Mono.Page.copy(alpha = opacity), Mono.NightPage.copy(alpha = opacity))
-            val card = follow(Mono.Tint.copy(alpha = opacity), Mono.NightTint.copy(alpha = opacity))
+            val card = follow(settings.accent.tint(false).copy(alpha = opacity), settings.accent.tint(true).copy(alpha = opacity))
             val ink = follow(Mono.Ink, Mono.NightInk)
             val muted = follow(Mono.Muted, Mono.NightMuted)
             Row(
-                GlanceModifier.fillMaxSize().background(page).cornerRadius(24.dp).padding(6.dp),
+                GlanceModifier.fillMaxSize().background(page).cornerRadius(14.dp).padding(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Cell("An urge", "Ride it out", card, ink, muted,
@@ -96,9 +97,9 @@ class KairosWidget : GlanceAppWidget() {
         muted: androidx.glance.unit.ColorProvider,
         modifier: GlanceModifier,
     ) {
-        Box(modifier.fillMaxHeight().background(bg).cornerRadius(18.dp).padding(12.dp), contentAlignment = Alignment.CenterStart) {
+        Box(modifier.fillMaxHeight().background(bg).cornerRadius(10.dp).padding(12.dp), contentAlignment = Alignment.CenterStart) {
             Column {
-                Text(title, style = TextStyle(color = ink, fontSize = 22.sp, fontFamily = FontFamily.Serif))
+                Text(title, style = TextStyle(color = ink, fontSize = 20.sp, fontWeight = FontWeight.Medium))
                 Text(sub, style = TextStyle(color = muted, fontSize = 13.sp))
             }
         }

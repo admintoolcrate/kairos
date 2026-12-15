@@ -34,7 +34,9 @@ import app.kairos.engine.BreathFrame
 import app.kairos.engine.BreathPattern
 import app.kairos.engine.BreathingEngine
 import app.kairos.engine.BreathingPhase
+import app.kairos.ui.theme.GeistMono
 import app.kairos.ui.theme.LocalReducedMotion
+import androidx.compose.foundation.layout.width
 import kotlinx.coroutines.delay
 
 fun BreathingPhase.word(): String = when (this) {
@@ -115,11 +117,17 @@ fun BreathingGuide(
             Spacer(Modifier.height(8.dp))
             Text(
                 "${frame.secondsLeftInPhase}",
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyLarge.copy(fontFamily = GeistMono),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 // The count changes every second; TalkBack hears only the phase words.
                 modifier = Modifier.clearAndSetSemantics { },
             )
+        }
+        if (breaths != null) {
+            // The rounds as tally ticks (docs/family-look.md): one per breath, filled as each ends.
+            val done = (elapsed / engine.durationOf(1)).toInt().coerceAtMost(breaths)
+            Spacer(Modifier.height(16.dp))
+            TickBar(done / breaths.toFloat(), Modifier.width(circleSize).clearAndSetSemantics { }, count = breaths)
         }
     }
 }

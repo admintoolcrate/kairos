@@ -1,5 +1,13 @@
 package app.kairos.ui.settings
 
+import app.kairos.ui.theme.AccentTheme
+import app.kairos.ui.theme.KairosType
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
 import android.app.StatusBarManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -152,7 +160,7 @@ fun CardsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
         cards.forEachIndexed { i, card ->
             PaperCard {
                 if (editing == card.id) {
-                    OutlinedTextField(editText, { editText = it }, Modifier.fillMaxWidth(), label = { Text("Card") })
+                    OutlinedTextField(editText, { editText = it }, Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, label = { Text("Card") })
                     Row {
                         SmallAction("Save", { vm.editCard(card, editText); editing = null })
                         SmallAction("Cancel", { editing = null })
@@ -170,7 +178,7 @@ fun CardsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
         }
         if (cards.isEmpty()) Body("With no cards of your own, Kairos shows its built-in ones.")
         SectionTitle("Add a card")
-        OutlinedTextField(draft, { draft = it }, Modifier.fillMaxWidth(), label = { Text("Something true and kind") }, minLines = 2)
+        OutlinedTextField(draft, { draft = it }, Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, label = { Text("Something true and kind") }, minLines = 2)
         PrimaryButton("Add card", { vm.addCard(draft); draft = "" })
         QuietButton("Restore the built-in cards", vm::restoreCards)
     }
@@ -215,9 +223,9 @@ fun ContactsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
         }
         PrimaryButton("Choose from contacts", { vm.lock.expectReturn(); pick.launch(Unit) })
         SectionTitle("Or type one in")
-        OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true)
+        OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, label = { Text("Name") }, singleLine = true)
         OutlinedTextField(
-            phone, { phone = it }, Modifier.fillMaxWidth(), label = { Text("Phone number") }, singleLine = true,
+            phone, { phone = it }, Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, label = { Text("Phone number") }, singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
         )
         QuietButton("Add", { vm.addContact(name, phone); name = ""; phone = "" })
@@ -259,9 +267,9 @@ fun CrisisScreen(vm: SettingsViewModel, onBack: () -> Unit) {
         )
         SectionTitle("Your own line")
         Body("Optional. This replaces the built-in line${builtIn.line?.let { " (${it.name})" } ?: ""}.")
-        OutlinedTextField(lineName, { lineName = it }, Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true)
+        OutlinedTextField(lineName, { lineName = it }, Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, label = { Text("Name") }, singleLine = true)
         OutlinedTextField(
-            number, { number = it }, Modifier.fillMaxWidth(), label = { Text("Number") }, singleLine = true,
+            number, { number = it }, Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, label = { Text("Number") }, singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
         )
         PrimaryButton("Save", { vm.update { it.copy(crisisName = lineName.trim(), crisisNumber = number.trim()) } })
@@ -311,7 +319,7 @@ fun UrgeSettingsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                 SmallAction("Remove", { vm.update { it.copy(distractions = it.distractions - d) } }, "Remove $d")
             }
         }
-        OutlinedTextField(draft, { draft = it }, Modifier.fillMaxWidth(), label = { Text("Something that helps you") }, singleLine = true)
+        OutlinedTextField(draft, { draft = it }, Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, label = { Text("Something that helps you") }, singleLine = true)
         PrimaryButton("Add", {
             val t = draft.trim()
             if (t.isNotEmpty()) vm.update { it.copy(distractions = (it.distractions + t).distinct()) }
@@ -334,6 +342,12 @@ fun LookScreen(vm: SettingsViewModel, onBack: () -> Unit) {
         SectionTitle("Theme")
         ChoiceRow(listOf(ThemeMode.Light to "Light", ThemeMode.Dark to "Dark"), shown) { t ->
             vm.update { it.copy(theme = t) }
+            scope.launch { KairosWidget.refresh(context) }
+        }
+        SectionTitle("Accent")
+        Body("For what you press or have chosen. Text stays black and white.")
+        AccentRow(settings.accent, dark) { a ->
+            vm.update { it.copy(accent = a) }
             scope.launch { KairosWidget.refresh(context) }
         }
         SwitchRow("Cover on opening", "Open on Kairos's cover for a moment when you start it from your home screen. Panic help never waits for it.", settings.coverAtStart) { on ->
@@ -412,12 +426,12 @@ fun LockScreen(vm: SettingsViewModel, onBack: () -> Unit) {
             SectionTitle("Choose a PIN")
         }
         OutlinedTextField(
-            pin, { v -> pin = v.filter { it.isDigit() }.take(8) }, Modifier.fillMaxWidth(), label = { Text("4 to 8 digits") },
+            pin, { v -> pin = v.filter { it.isDigit() }.take(8) }, Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, label = { Text("4 to 8 digits") },
             singleLine = true, visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
         )
         OutlinedTextField(
-            confirm, { v -> confirm = v.filter { it.isDigit() }.take(8) }, Modifier.fillMaxWidth(), label = { Text("Same PIN again") },
+            confirm, { v -> confirm = v.filter { it.isDigit() }.take(8) }, Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, label = { Text("Same PIN again") },
             singleLine = true, visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
         )
@@ -445,14 +459,14 @@ fun AboutScreen(vm: SettingsViewModel, onBack: () -> Unit) {
             Text(Defaults.disclaimer, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
         }
         Body("Kairos (καιρός) is the Greek word for the right moment: the moment to pause and breathe.")
-        Body("Version ${BuildConfig.VERSION_NAME}")
+        Text("version ${BuildConfig.VERSION_NAME}", style = KairosType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SectionTitle("What leaves this phone")
         Body("Nothing, unless you turn on the backup to your own Google Drive, encrypted with your passphrase. No ads, no accounts, no analytics.")
         NavRow("Privacy policy", "kairos.toolcrate.cc/privacy", { open(About.PRIVACY) })
         SectionTitle("Source code")
         NavRow("Kairos on GitHub", "Every line of the app, open to read", { open(About.SOURCE) })
         SectionTitle("Licences")
-        Body("EB Garamond and Inter are used under the SIL Open Font License 1.1.")
+        Body("Geist and Geist Mono are used under the SIL Open Font License 1.1.")
         SectionTitle("Support us")
         Body("Kairos is free, with no ads, and it stays that way. If it helps you and you'd like to, you can leave a tip.")
         NavRow("Ko-fi", "ko-fi.com/toolcratetips", { open(About.KOFI) })
@@ -530,26 +544,58 @@ private fun WidgetTransparency(percent: Int, onChange: (Int) -> Unit) {
             steps = 9,
             modifier = Modifier.weight(1f).semantics { contentDescription = "Widget transparency" },
         )
-        Text("${value.roundToInt()} %", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant,
+        Text("${value.roundToInt()} %", style = KairosType.meta, color = colors.onSurfaceVariant,
             modifier = Modifier.padding(start = 12.dp))
     }
     val dark = colors.background == Mono.NightPage
-    val wallpaper = if (dark) listOf(Color(0xFF3A3F46), Color(0xFF1B1D21)) else listOf(Color(0xFFC9CDD3), Color(0xFF9EA4AD))
+    // A stand-in for a wallpaper: a plain mid grey, so the transparency shows (no gradients).
+    val wallpaper = if (dark) Color(0xFF3A3A3A) else Color(0xFFA8A8A8)
     Box(
-        Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(24.dp))
-            .background(Brush.linearGradient(wallpaper)).padding(14.dp),
+        Modifier.fillMaxWidth().height(96.dp).clip(MaterialTheme.shapes.large)
+            .background(wallpaper).padding(14.dp),
     ) {
         Row(
-            Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp))
+            Modifier.fillMaxSize().clip(MaterialTheme.shapes.large)
                 .background(colors.background.copy(alpha = 1f - value / 100f)).padding(6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             listOf("An urge", "Panic").forEach { label ->
                 Box(
-                    Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(14.dp))
+                    Modifier.weight(1f).fillMaxHeight().clip(MaterialTheme.shapes.medium)
                         .background(colors.secondaryContainer.copy(alpha = 1f - value / 100f)).padding(horizontal = 12.dp),
                     contentAlignment = Alignment.CenterStart,
                 ) { Text(label, style = MaterialTheme.typography.titleMedium, color = colors.onBackground) }
+            }
+        }
+    }
+}
+
+/** Accent: the five themes, each a small swatch beside its name (docs/family-look.md, "Accent themes"). */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun AccentRow(accent: AccentTheme, dark: Boolean, onSelect: (AccentTheme) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth().selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        AccentTheme.entries.forEach { a ->
+            val on = a == accent
+            val shape = MaterialTheme.shapes.extraSmall
+            Row(
+                Modifier
+                    .heightIn(min = 48.dp)
+                    .clip(shape)
+                    .background(if (on) colors.secondaryContainer else colors.background)
+                    .border(1.dp, colors.outline, shape)
+                    .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(a) })
+                    .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(12.dp).background(a.accent(dark), shape))
+                Spacer(Modifier.width(8.dp))
+                Text(a.label, style = MaterialTheme.typography.labelLarge, color = colors.onBackground)
             }
         }
     }

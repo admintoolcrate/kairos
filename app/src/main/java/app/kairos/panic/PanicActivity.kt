@@ -51,7 +51,7 @@ class PanicActivity : ComponentActivity() {
         lifecycleScope.launch { prefs.hideScreen.collect { hideScreen(it) } }
         setContent {
             val settings by vm.settings.collectAsStateWithLifecycle()
-            KairosTheme(settings.theme, settings.motion) {
+            KairosTheme(settings.theme, settings.motion, settings.accent) {
                 Surface(Modifier.fillMaxSize()) {
                     PanicScreen(vm, onDial = ::dial, onClose = ::finish, onLeave = { vm.leave(); finish() })
                 }

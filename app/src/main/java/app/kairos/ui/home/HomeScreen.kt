@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import app.kairos.ui.theme.capped
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -75,9 +76,16 @@ fun HomeScreen(
     }
 
     Column(Modifier.fillMaxSize()) {
-    // Home opens under Kairos's cover, a slim band of its cloth behind the status bar
-    // (docs/family-look.md, "The cover").
-    app.kairos.ui.components.CoverBand(app.kairos.ui.components.KairosCover)
+    // Home starts with the family's header row: the mark and the name (docs/family-look.md,
+    // "The header and the opening"); the screen title comes under it.
+    app.kairos.ui.components.AppHeader(
+        app.kairos.ui.components.KairosIdentity,
+        Modifier.windowInsetsPadding(
+            androidx.compose.foundation.layout.WindowInsets.safeDrawing.only(
+                androidx.compose.foundation.layout.WindowInsetsSides.Top + androidx.compose.foundation.layout.WindowInsetsSides.Horizontal,
+            ),
+        ),
+    )
     Column(
         Modifier
             .fillMaxSize()
@@ -87,15 +95,10 @@ fun HomeScreen(
                 ),
             )
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 16.dp),
+            .padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Spacer(Modifier.height(8.dp))
-        Text(
-            "What's here right now?",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        app.kairos.ui.components.Heading("What's here right now?", style = app.kairos.ui.theme.ScreenTitle.capped())
         Spacer(Modifier.height(8.dp))
         if (last == Mode.Panic) { panic(); urge() } else { urge(); panic() }
         Spacer(Modifier.height(8.dp))

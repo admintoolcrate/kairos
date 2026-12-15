@@ -12,16 +12,16 @@ and **Panic** (paced breathing, 5-4-3-2-1 grounding, reassurance cards, call som
   `docs/assets/site.css`, `site.js`, `docs/_layouts/default.html`, the fonts and family marks under
   `docs/assets/`, and `tools/family_graphics.py` are copied from its `files/`. Change them there and
   run its `tools/sync.py pr`, which opens a pull request in each app; never edit them here.
-- In short: black on white, or white on true black; Kairos's own colours are its cover's, teal cloth
-  `#0F2628` and aqua foil `#8FD3D3`, and nothing else. By day the accent is the cloth with foil on it, at night
-  the foil with cloth on it; text stays ink. Accent lines under titles, above section names and
-  beside passages. EB Garamond for display moments, Inter for the rest. No spaced capitals,
-  gradients, glows, red or exclamation marks.
+- In short ("precise and quiet"): black on white, or white on true black, with neutral greys; colour
+  only from the accent theme the person picks (Mono, Slate, Sage, Dusk, Tide; Mono until they do).
+  Text stays ink. Geist for everything, Geist Mono for figures and short metadata. Small corners
+  (4, 10, 14, 20 dp), no rules under titles or above section names. No cloth or cover colour. No
+  spaced capitals, gradients, glows, red or exclamation marks.
 - Settings and widgets are the same in every app: Theme `Light · Dark` (follows the phone until
-  chosen), a widget transparency slider (0–100 %), no accent picker or motion switch, the shared
-  section order (Appearance, the app's own, Reminders, Privacy, Your data, About).
+  chosen), Accent, Cover on opening (off in Kairos), a widget transparency slider (0–100 %), the
+  shared section order (Appearance, the app's own, Reminders, Privacy, Your data, About).
 - Website: `docs/assets/site.css`, `site.js` and `_layouts/default.html` are shared (from toolcrate-family);
-  the app's colours come only from `cloth` and `foil` in `docs/_config.yml`.
+  the sites are black and white (`cloth` and `foil` in `docs/_config.yml` no longer colour them).
 
 ## Non-negotiable principles
 - Free. No ads, no accounts, no analytics, no crash reporting, no tracking SDKs.
@@ -92,12 +92,15 @@ AGP 8.11, Gradle 8.14, compile/target SDK 36, **min SDK 26**. Versions live in
 ## Look
 Kairos follows the ToolCrate family look shared with Stagira, Lyceum, Telos and Galene:
 **read `docs/family-look.md`** (the same file in all five repos; change it in toolcrate-family).
-In short: palette in `ui/theme/Color.kt` (black on white, true black at night, the cover's teal cloth
-#0F2628 by day and aqua foil #8FD3D3 at night as the accent, no red),
-EB Garamond only for display moments (name, timer, panic text, passages, `ScreenTitle`),
-Inter for everything else, 24 dp cards and pill buttons, hairline dividers. Fonts are OFL
-(licences in `third_party/`). Play icon and feature graphic come from `tools/family_graphics.py`.
-Kairos draws them in its cover colours: add `0F2628 8FD3D3` (cloth, foil) after the usual arguments.
+In short: `ui/theme/Color.kt` holds `Mono` (the neutral tokens) and `AccentTheme` (the five
+accents); `kairosColors(dark, accent)` maps them to Material roles, with `error` as ink. Type in
+`ui/theme/Type.kt`: Geist and Geist Mono (`KairosType.timer`, `figure`, `meta`, `passage`,
+`button`; `PanicText` for the very large panic type). `Shapes(4, 8, 10, 14, 20)`, 20 dp margins,
+hairline dividers, a card is the card colour or a line, never both. Home starts with `AppHeader`;
+the opening cover is true black and off by default. Breathing rounds show as a `TickBar`; the urge
+timer is a mono figure over a 4 dp `ProgressBar` that never changes colour or speed. Fonts are OFL
+(`third_party/geist-OFL.txt`). Play icon and feature graphic come from `tools/family_graphics.py`,
+white on black, with the usual arguments only.
 
 ## Workflow
 - Before every commit: `./gradlew assembleDebug testDebugUnitTest` must pass.

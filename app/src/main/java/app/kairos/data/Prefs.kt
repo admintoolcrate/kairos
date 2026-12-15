@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.kairos.engine.BreathPattern
 import app.kairos.engine.CrisisLine
+import app.kairos.ui.theme.AccentTheme
 import app.kairos.ui.theme.MotionPref
 import app.kairos.ui.theme.ThemeMode
 import kotlinx.coroutines.flow.Flow
@@ -33,6 +34,8 @@ data class Settings(
     val haptics: Boolean = true,
     val motion: MotionPref = MotionPref.System,
     val theme: ThemeMode = ThemeMode.System,
+    /** The accent theme (docs/family-look.md); Mono until chosen. The widget follows it. */
+    val accent: AccentTheme = AccentTheme.Mono,
     /** How see-through the widget's background is, 0 to 100 percent, in steps of 10. */
     val widgetTransparency: Int = 0,
     /**
@@ -72,6 +75,7 @@ class Prefs @Inject constructor(private val store: DataStore<Preferences>) {
         val haptics = booleanPreferencesKey("haptics")
         val motion = stringPreferencesKey("motion")
         val theme = stringPreferencesKey("theme")
+        val accent = stringPreferencesKey("accent")
         val widgetTransparency = intPreferencesKey("widgetTransparency")
         val coverAtStart = booleanPreferencesKey("coverAtStart")
         val crisisName = stringPreferencesKey("crisisName")
@@ -128,6 +132,7 @@ class Prefs @Inject constructor(private val store: DataStore<Preferences>) {
             p[K.haptics] = s.haptics
             p[K.motion] = s.motion.name
             p[K.theme] = s.theme.name
+            p[K.accent] = s.accent.name
             p[K.widgetTransparency] = s.widgetTransparency.coerceIn(0, 100)
             p[K.coverAtStart] = s.coverAtStart
             p[K.crisisName] = s.crisisName
@@ -160,6 +165,7 @@ class Prefs @Inject constructor(private val store: DataStore<Preferences>) {
         haptics = this[K.haptics] ?: true,
         motion = enumOr(this[K.motion], MotionPref.System),
         theme = enumOr(this[K.theme], ThemeMode.System),
+        accent = enumOr(this[K.accent], AccentTheme.Mono),
         widgetTransparency = (this[K.widgetTransparency] ?: 0).coerceIn(0, 100),
         coverAtStart = this[K.coverAtStart] ?: false,
         crisisName = this[K.crisisName] ?: "",

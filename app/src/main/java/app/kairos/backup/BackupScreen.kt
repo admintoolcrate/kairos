@@ -1,5 +1,6 @@
 package app.kairos.backup
 
+import androidx.compose.material3.MaterialTheme
 import android.app.Activity
 import android.content.Context
 import android.net.Uri
@@ -165,7 +166,7 @@ fun BackupScreen(onBack: () -> Unit, vm: BackupViewModel = hiltViewModel()) {
         SectionTitle("A file on this phone")
         OutlinedTextField(
             filePass, { filePass = it }, Modifier.fillMaxWidth(), singleLine = true,
-            label = { Text("Passphrase (optional)") },
+            shape = MaterialTheme.shapes.medium, label = { Text("Passphrase (optional)") },
             supportingText = { Text("With a passphrase the file is encrypted. Without one it's plain text.") },
             visualTransformation = PasswordVisualTransformation(),
         )
@@ -184,11 +185,11 @@ fun BackupScreen(onBack: () -> Unit, vm: BackupViewModel = hiltViewModel()) {
         }
         OutlinedTextField(
             drivePass, { drivePass = it }, Modifier.fillMaxWidth(), singleLine = true,
-            label = { Text("Passphrase") }, visualTransformation = PasswordVisualTransformation(),
+            shape = MaterialTheme.shapes.medium, label = { Text("Passphrase") }, visualTransformation = PasswordVisualTransformation(),
         )
         OutlinedTextField(
             drivePass2, { drivePass2 = it }, Modifier.fillMaxWidth(), singleLine = true,
-            label = { Text("Passphrase again (for backing up)") }, visualTransformation = PasswordVisualTransformation(),
+            shape = MaterialTheme.shapes.medium, label = { Text("Passphrase again (for backing up)") }, visualTransformation = PasswordVisualTransformation(),
         )
         PrimaryButton(if (busy) "Working…" else "Back up to Drive", {
             when {

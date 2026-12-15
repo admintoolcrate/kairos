@@ -58,6 +58,9 @@ import app.kairos.ui.components.LinkButton
 import app.kairos.ui.components.PrimaryButton
 import app.kairos.ui.components.QuietButton
 import app.kairos.ui.theme.KairosType
+import app.kairos.ui.components.ProgressBar
+import app.kairos.ui.components.chipBorder
+import app.kairos.ui.components.chipColors
 import app.kairos.ui.theme.LocalReducedMotion
 import app.kairos.ui.theme.capped
 import kotlinx.coroutines.delay
@@ -118,9 +121,9 @@ private fun ChooseMinutes(minutes: Int, onChoose: (Int) -> Unit, onStart: () -> 
                     onClick = { onChoose(m) },
                     label = { Text("$m minutes", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(12.dp)) },
                     modifier = Modifier.weight(1f).heightIn(min = 64.dp),
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    ),
+                    shape = MaterialTheme.shapes.extraSmall,
+                    colors = chipColors(),
+                    border = chipBorder(m == minutes),
                 )
             }
         }
@@ -165,7 +168,7 @@ private fun Running(
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        CountdownRing(timer.progress(tick), if (finished) "Done" else UrgeTimer.format(remaining), timer.isPaused)
+        Countdown(timer.progress(tick), if (finished) "Done" else UrgeTimer.format(remaining), timer.isPaused)
 
         AnimatedContent(
             targetState = if (finished) "The time is up. How is the urge now?" else message,
@@ -222,43 +225,37 @@ private fun Running(
                     onClick = { trying = if (trying == d) null else d },
                     label = { Text(d, style = MaterialTheme.typography.bodyMedium) },
                     modifier = Modifier.heightIn(min = 48.dp),
-                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer),
+                    shape = MaterialTheme.shapes.extraSmall,
+                    colors = chipColors(),
+                    border = chipBorder(trying == d),
                 )
             }
         }
     }
 }
 
-/** A thin ring that empties slowly. It never changes colour, flashes or speeds up. */
+/**
+ * The time left in mono, with a 4 dp bar under it that empties slowly (docs/family-look.md, "Tally
+ * ticks": a timer has no natural count). It never changes colour, flashes or speeds up.
+ */
 @Composable
-private fun CountdownRing(progress: Float, label: String, paused: Boolean) {
-    val track = MaterialTheme.colorScheme.outlineVariant
-    val ink = MaterialTheme.colorScheme.secondary
-    // Grow with the font size so large text never spills out of the ring.
-    val ring = 240.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.8f)
-    Box(
-        // Always a circle: as wide as it wants up to the screen width, and square.
-        Modifier.widthIn(max = ring).fillMaxWidth().aspectRatio(1f).semantics {
+private fun Countdown(progress: Float, label: String, paused: Boolean) {
+    Column(
+        Modifier.widthIn(max = 280.dp).fillMaxWidth().padding(vertical = 24.dp).semantics(mergeDescendants = true) {
             contentDescription = "Time left"
             stateDescription = if (paused) "$label, paused" else label
         },
-        contentAlignment = Alignment.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Canvas(Modifier.fillMaxSize()) {
-            val w = 6.dp.toPx()
-            val d = size.minDimension - 2 * w
-            val corner = androidx.compose.ui.geometry.Offset((size.width - d) / 2, (size.height - d) / 2)
-            drawCircle(track, radius = d / 2, style = Stroke(w / 3))
-            drawArc(
-                ink, startAngle = -90f, sweepAngle = 360f * (1f - progress), useCenter = false,
-                topLeft = corner, size = androidx.compose.ui.geometry.Size(d, d),
-                style = Stroke(w, cap = StrokeCap.Round),
-            )
-        }
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(label, style = MaterialTheme.typography.displayLarge.capped(), color = MaterialTheme.colorScheme.onBackground)
-            if (paused) Text("Paused", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        Text(label, style = KairosType.timer.capped(), color = MaterialTheme.colorScheme.onBackground)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            if (paused) "paused" else "left",
+            style = KairosType.meta,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(20.dp))
+        ProgressBar(1f - progress)
     }
 }
 

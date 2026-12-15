@@ -7,77 +7,101 @@ import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.kairos.R
 
 /**
- * Type follows the ToolCrate family (docs/family-look.md), as Stagira sets it:
- * EB Garamond for display moments only (the name, big figures, passages, screen titles),
- * Inter for everything else, its weights taken from the variable axis.
+ * Type follows the ToolCrate family (docs/family-look.md, "Type"): Geist for everything, Geist
+ * Mono for figures and short metadata, both variable fonts with their weights taken from the axis.
  */
-val Garamond = FontFamily(
-    Font(R.font.eb_garamond_regular, FontWeight.Normal),
-    Font(R.font.eb_garamond_medium, FontWeight.Medium),
-    Font(R.font.eb_garamond_italic, FontWeight.Normal, FontStyle.Italic),
-)
-
 @OptIn(ExperimentalTextApi::class)
-private fun inter(weight: FontWeight) = Font(
-    R.font.inter,
+private fun variable(res: Int, weight: FontWeight) = Font(
+    res,
     weight = weight,
     variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
 )
 
-val Inter = FontFamily(
-    inter(FontWeight.Light),
-    inter(FontWeight.Normal),
-    inter(FontWeight.Medium),
-    inter(FontWeight.SemiBold),
+val Geist = FontFamily(
+    variable(R.font.geist, FontWeight.Light),
+    variable(R.font.geist, FontWeight.Normal),
+    variable(R.font.geist, FontWeight.Medium),
+    variable(R.font.geist, FontWeight.SemiBold),
 )
 
-val KairosTypography = Typography().run {
-    copy(
-        displayLarge = displayLarge.copy(fontFamily = Garamond, fontWeight = FontWeight.Normal, letterSpacing = (-1).sp, fontFeatureSettings = "tnum"),
-        displayMedium = displayMedium.copy(fontFamily = Garamond, fontWeight = FontWeight.Normal, letterSpacing = (-0.5).sp, fontFeatureSettings = "tnum"),
-        displaySmall = displaySmall.copy(fontFamily = Garamond, fontWeight = FontWeight.Normal, letterSpacing = 0.sp, fontFeatureSettings = "tnum"),
-        headlineLarge = headlineLarge.copy(fontFamily = Inter, fontWeight = FontWeight.Light, letterSpacing = (-0.6).sp),
-        headlineMedium = headlineMedium.copy(fontFamily = Inter, fontWeight = FontWeight.Light, letterSpacing = (-0.4).sp),
-        headlineSmall = headlineSmall.copy(fontFamily = Inter, fontWeight = FontWeight.Normal, letterSpacing = (-0.3).sp),
-        titleLarge = titleLarge.copy(fontFamily = Inter, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.3).sp),
-        titleMedium = titleMedium.copy(fontFamily = Inter, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.1).sp),
-        titleSmall = titleSmall.copy(fontFamily = Inter, fontWeight = FontWeight.SemiBold),
-        bodyLarge = bodyLarge.copy(fontFamily = Inter, fontSize = 17.sp, lineHeight = 26.sp, letterSpacing = 0.sp),
-        bodyMedium = bodyMedium.copy(fontFamily = Inter, letterSpacing = 0.sp),
-        bodySmall = bodySmall.copy(fontFamily = Inter, letterSpacing = 0.1.sp),
-        labelLarge = labelLarge.copy(fontFamily = Inter, fontWeight = FontWeight.Medium),
-        labelMedium = labelMedium.copy(fontFamily = Inter, fontWeight = FontWeight.Medium, letterSpacing = 0.2.sp),
-        labelSmall = labelSmall.copy(fontFamily = Inter, fontWeight = FontWeight.Medium, letterSpacing = 0.3.sp),
-    )
-}
+val GeistMono = FontFamily(
+    variable(R.font.geist_mono, FontWeight.Normal),
+    variable(R.font.geist_mono, FontWeight.Medium),
+)
 
-/** A screen's title, in Garamond, as Stagira sets its top bars (docs/family-look.md). */
-val ScreenTitle = TextStyle(fontFamily = Garamond, fontSize = 30.sp, lineHeight = 34.sp)
+private fun geist(size: Int, line: Int, weight: FontWeight, tracking: Double = 0.0) = TextStyle(
+    fontFamily = Geist,
+    fontSize = size.sp,
+    lineHeight = line.sp,
+    fontWeight = weight,
+    letterSpacing = tracking.em,
+    fontFeatureSettings = "tnum",
+)
 
-/** Garamond sizes for Kairos's display moments. */
+private fun mono(size: Int, line: Int, weight: FontWeight, tracking: Double = 0.0) = TextStyle(
+    fontFamily = GeistMono,
+    fontSize = size.sp,
+    lineHeight = line.sp,
+    fontWeight = weight,
+    letterSpacing = tracking.em,
+    fontFeatureSettings = "tnum",
+)
+
+val KairosTypography = Typography(
+    displayLarge = geist(36, 36, FontWeight.SemiBold, -0.035),
+    displayMedium = geist(36, 36, FontWeight.SemiBold, -0.035),
+    displaySmall = geist(36, 36, FontWeight.SemiBold, -0.035),
+    headlineLarge = geist(28, 32, FontWeight.SemiBold, -0.025),
+    headlineMedium = geist(28, 32, FontWeight.SemiBold, -0.025),
+    headlineSmall = geist(24, 28, FontWeight.SemiBold, -0.025),
+    titleLarge = geist(16, 22, FontWeight.Medium, -0.01),
+    titleMedium = geist(16, 22, FontWeight.Medium, -0.01),
+    titleSmall = geist(16, 22, FontWeight.Medium, -0.01),
+    bodyLarge = geist(16, 24, FontWeight.Normal),
+    bodyMedium = geist(14, 20, FontWeight.Normal),
+    bodySmall = geist(14, 20, FontWeight.Normal),
+    labelLarge = geist(13, 18, FontWeight.Medium),
+    labelMedium = geist(13, 18, FontWeight.Medium),
+    labelSmall = geist(13, 18, FontWeight.Medium),
+)
+
+/** A screen's title. */
+val ScreenTitle = KairosTypography.displaySmall
+
+/** Kairos's special sizes (docs/family-look.md, "Type"). */
 object KairosType {
     /** A calm line to read: an urge message, a reassurance card. */
-    val passage = TextStyle(fontFamily = Garamond, fontStyle = FontStyle.Italic, fontSize = 24.sp, lineHeight = 32.sp)
+    val passage = geist(20, 28, FontWeight.Light, -0.01)
+    /** A button's label. */
+    val button = geist(15, 20, FontWeight.Medium)
+    /** The name in the header row. */
+    val headerName = geist(15, 20, FontWeight.SemiBold, -0.01)
+    /** The urge countdown: a big figure in mono. */
+    val timer = mono(64, 68, FontWeight.Medium, -0.04)
+    /** A smaller figure: a count in History. */
+    val figure = mono(30, 34, FontWeight.Medium, -0.04)
+    /** Short lower-case metadata: a date, a state, a version. */
+    val meta = mono(12, 16, FontWeight.Normal)
 }
 
 /** Very large text for panic screens, where reading must take no effort. */
 object PanicText {
-    val Phase = TextStyle(fontFamily = Garamond, fontSize = 56.sp, lineHeight = 64.sp)
-    val Prompt = TextStyle(fontFamily = Garamond, fontSize = 40.sp, lineHeight = 50.sp)
-    val Card = TextStyle(fontFamily = Garamond, fontSize = 34.sp, lineHeight = 44.sp)
-    val Button = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 22.sp, lineHeight = 28.sp)
+    val Phase = geist(56, 64, FontWeight.Medium, -0.03)
+    val Prompt = geist(36, 46, FontWeight.Normal, -0.02)
+    val Card = geist(32, 42, FontWeight.Light, -0.01)
+    val Button = geist(22, 28, FontWeight.Medium)
 }
 
 /**
  * Big display type grows with the system font size only up to [max]x, so it never swamps
- * the screen; body text scales fully. (As in Stagira.)
+ * the screen; body text scales fully.
  */
 @Composable
 fun TextStyle.capped(max: Float = 1.25f): TextStyle {

@@ -36,19 +36,19 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.unit.dp
-import app.kairos.ui.components.AccentRule
+import app.kairos.ui.theme.capped
 import app.kairos.ui.components.Heading
 import app.kairos.ui.components.LinkButton
 
 @Composable
 fun SettingsPage(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
+        Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         LinkButton("Back", onBack)
-        Heading(title, style = ScreenTitle)
-        AccentRule(Modifier.width(28.dp), strong = true)
+        // No rule under the title: its size and weight carry it (docs/family-look.md).
+        Heading(title, style = ScreenTitle.capped())
         Spacer(Modifier.height(4.dp))
         content()
         Spacer(Modifier.height(32.dp))
@@ -65,18 +65,16 @@ fun Body(text: String, muted: Boolean = true) = Text(
 @Composable
 fun SectionTitle(text: String) {
     Spacer(Modifier.height(8.dp))
-    AccentRule(Modifier.width(20.dp), strong = true)
-    Heading(text, style = MaterialTheme.typography.titleLarge)
+    Heading(text, style = MaterialTheme.typography.titleSmall)
 }
 
 /**
- * A group's name in the settings index (docs/family-look.md, "Settings"): an accent line above,
- * then the name in titleSmall ink; never letter-spaced capitals.
+ * A group's name in the settings index (docs/family-look.md, "Settings"): titleSmall ink, no rule
+ * above it, never letter-spaced capitals.
  */
 @Composable
 fun GroupTitle(text: String) {
     Spacer(Modifier.height(12.dp))
-    AccentRule(Modifier.width(20.dp), strong = true)
     Text(
         text,
         style = MaterialTheme.typography.titleSmall,
@@ -124,7 +122,16 @@ fun <T> ChoiceRow(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> 
                 onClick = { onSelect(value) },
                 label = { Text(label, style = MaterialTheme.typography.bodyMedium, softWrap = false) },
                 modifier = Modifier.heightIn(min = 48.dp),
-                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer),
+                shape = MaterialTheme.shapes.extraSmall,
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    labelColor = MaterialTheme.colorScheme.onBackground,
+                    selectedLabelColor = MaterialTheme.colorScheme.onBackground,
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true, selected = value == selected,
+                    borderColor = MaterialTheme.colorScheme.outline, selectedBorderColor = MaterialTheme.colorScheme.outline,
+                ),
             )
         }
     }
@@ -135,16 +142,16 @@ fun <T> ChoiceRow(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> 
 fun Stepper(label: String, value: Int, onChange: (Int) -> Unit, unit: String = "seconds") {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onBackground)
-        OutlinedButton({ onChange(value - 1) }, Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Shorter $label" }) {
+        OutlinedButton({ onChange(value - 1) }, Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Shorter $label" }, shape = MaterialTheme.shapes.medium) {
             Text("−", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
         }
         Text(
             "$value",
-            style = MaterialTheme.typography.headlineSmall,
+            style = app.kairos.ui.theme.KairosType.figure,
             modifier = Modifier.padding(horizontal = 16.dp).semantics { stateDescription = "$value $unit" },
             color = MaterialTheme.colorScheme.onBackground,
         )
-        OutlinedButton({ onChange(value + 1) }, Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Longer $label" }) {
+        OutlinedButton({ onChange(value + 1) }, Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Longer $label" }, shape = MaterialTheme.shapes.medium) {
             Text("+", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
         }
     }
