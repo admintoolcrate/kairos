@@ -61,7 +61,7 @@ class UrgeViewModel @Inject constructor(
         set(UrgeUi(UrgeStage.Running, minutes, UrgeTimer.start(minutes, now())))
         // The timer runs whatever happens on disk: saving the choice and the session is best-effort.
         viewModelScope.launch {
-            runCatching { prefs.update { it.copy(urgeMinutes = minutes, lastMode = Mode.Urge) } }
+            runCatching { prefs.update { it.copy(urgeMinutes = minutes) } }
             runCatching { sessions.start(Mode.Urge, minutes) }.onSuccess { id -> set(_ui.value.copy(sessionId = id)) }
         }
     }

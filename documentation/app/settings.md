@@ -10,7 +10,7 @@ serialised whole). App-lock secrets are kept apart and never exported.
 | Section → page | Setting | Default | Stored as | Exported |
 |---|---|---|---|---|
 | Appearance → Theme and widget | Theme: Light · Dark (follows the phone until chosen) | Follows the phone | `theme` | Yes |
-| | Accent: Mono · Slate · Sage · Dusk · Tide | Mono | `accent` | Yes |
+| | Accent: Mono · Slate · Sage · Dusk · Tide | Dusk | `accent` | Yes |
 | | Cover on opening | Off | `coverAtStart` | Yes |
 | | Widget transparency, 0–100 % in steps of 10 | 0 % | `widgetTransparency` | Yes |
 | Breathing | Breathe in / Breathe out (out always longer, never a hold) | 4 / 6 s | `inhale`, `exhale` | Yes |
@@ -29,7 +29,7 @@ serialised whole). App-lock secrets are kept apart and never exported.
 | Your data | Export, import (merge or replace), Drive backup | Drive off | `drive`, `driveLast` | Yes |
 | About | Disclaimer, version, what leaves this phone, privacy policy, source code, licences, Ko-fi, the family | | | |
 
-Also stored but not a setting: `lastMode` (for the tile) and `onboarding` (done or not).
+Also stored but not a setting: `onboarding` (done or not).
 
 ## Deliberate differences from the family spec
 

@@ -3,6 +3,7 @@
 Newest first. One entry per merged change, in plain words. Dates are when the work was committed.
 
 ## 2026-12-15
+- Home has two fixed choices, Ride out an urge and Panic help. Call someone you trust opens the Call page. History and Settings stay behind the same lock in the header. The tile always opens breathing, even after an urge. Dusk is the starting accent, matching the website. Existing accent choices stay in place.
 - Website opening: the shared `breath` opening (a circle to breathe with, still with reduced motion)
   replaces the hero; heading "Help, straight from the lock screen.", new lede, facts line and footer
   line from toolcrate-family's approved copy; the disclaimer stays on the opening word for word.

@@ -1,5 +1,6 @@
 package app.kairos.panic
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -57,18 +58,32 @@ class PanicViewModel @Inject constructor(
     val page = MutableStateFlow(saved.get<String>("page")?.let { p -> PanicPage.entries.firstOrNull { it.name == p } } ?: PanicPage.Breathe)
     val grounding = MutableStateFlow(GroundingWalkthrough(saved.get<Int>("ground") ?: 0))
     val checkingIn = MutableStateFlow(saved.get<Boolean>("checkin") ?: false)
+    val confirmLeave = mutableStateOf(false)
 
     private var sessionId: Long? = saved.get<Long>("sid")
 
-    init {
+    init { if (sessionId == null) startSession() }
+
+    private fun startSession() {
         // Remembering the session is a nice-to-have; a failed write must never close panic help.
-        if (sessionId == null) viewModelScope.launch {
-            runCatching { prefs.update { it.copy(lastMode = Mode.Panic) } }
+        viewModelScope.launch {
             runCatching { sessions.start(Mode.Panic) }.onSuccess { id ->
                 sessionId = id
                 saved["sid"] = id
             }
         }
+    }
+
+    fun enter(destination: PanicPage) {
+        confirmLeave.value = false
+        if (checkingIn.value) {
+            sessionId = null
+            saved.remove<Long>("sid")
+            startSession()
+        }
+        checkingIn.value = false
+        saved["checkin"] = false
+        go(destination)
     }
 
     fun go(p: PanicPage) { page.value = p; saved["page"] = p.name }

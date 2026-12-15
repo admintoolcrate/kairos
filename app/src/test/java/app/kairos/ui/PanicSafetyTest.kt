@@ -1,5 +1,11 @@
 package app.kairos.ui
 
+import android.app.Instrumentation
+import android.content.Context
+import android.content.Intent
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -8,11 +14,15 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import app.kairos.R
 import app.kairos.data.Prefs
 import app.kairos.panic.PanicActivity
+import app.kairos.ui.theme.MotionPref
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import javax.inject.Inject
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -21,7 +31,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import javax.inject.Inject
+import org.xmlpull.v1.XmlPullParser
 
 /** The promises panic help makes, checked on the real activity. */
 @HiltAndroidTest
@@ -50,6 +60,49 @@ class PanicSafetyTest {
         compose.onAllNodesWithText("PIN").assertCountEquals(0)
     }
 
+    @Test fun `call link opens choices and a new panic intent returns to breathing`() {
+        prefs.lockWithPin()
+        val scenario = ActivityScenario.launch<PanicActivity>(
+            PanicActivity.callIntent(ApplicationProvider.getApplicationContext()),
+        )
+        compose.settle()
+        compose.onNodeWithText("Call someone").assertExists()
+        scenario.onActivity { activity ->
+            Instrumentation().callActivityOnNewIntent(activity, PanicActivity.intent(activity))
+        }
+        compose.settle()
+        compose.onNodeWithText("Breathe with the circle").assertExists()
+    }
+
+    @Test fun `launcher panic shortcut targets breathing with the lock on and motion reduced`() {
+        prefs.lockWithPin()
+        runBlocking {
+            prefs.update { it.copy(motion = MotionPref.Reduced) }
+        }
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val androidNs = "http://schemas.android.com/apk/res/android"
+        val intent = context.resources.getXml(R.xml.shortcuts).use { xml ->
+            var panic = false
+            while (xml.next() != XmlPullParser.END_DOCUMENT) {
+                if (xml.eventType != XmlPullParser.START_TAG) continue
+                if (xml.name == "shortcut") panic = xml.getAttributeValue(androidNs, "shortcutId") == "panic"
+                if (panic && xml.name == "intent") {
+                    return@use Intent(xml.getAttributeValue(androidNs, "action"))
+                        .setClassName(xml.getAttributeValue(androidNs, "targetPackage"), xml.getAttributeValue(androidNs, "targetClass"))
+                }
+            }
+            error("Missing panic shortcut")
+        }
+        assertEquals(PanicActivity.intent(context).component, intent.component)
+        ActivityScenario.launch<PanicActivity>(intent)
+        compose.settle()
+        compose.onNode(SemanticsMatcher.expectValue(
+            SemanticsProperties.LiveRegion,
+            LiveRegionMode.Polite,
+        )).assertExists()
+        compose.onNodeWithText("Breathe with the circle").assertExists()
+    }
+
     @Test fun `with the lock on, panic help still opens and stays out of the app switcher`() {
         prefs.lockWithPin()
         val scenario = launch()
@@ -60,7 +113,7 @@ class PanicSafetyTest {
     }
 
     @Test fun `panic help never waits behind the opening cover`() {
-        kotlinx.coroutines.runBlocking { prefs.update { it.copy(coverAtStart = true) } }
+        runBlocking { prefs.update { it.copy(coverAtStart = true) } }
         launch()
         compose.onNodeWithText("Breathe with the circle").assertExists()
         compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("Calm tools for hard moments", substring = true)).assertCountEquals(0)
@@ -105,7 +158,7 @@ class PanicSafetyTest {
     }
 
     @Test fun `call page shows the line for the country the person chose`() {
-        kotlinx.coroutines.runBlocking { prefs.update { it.copy(regionOverride = "AU") } }
+        runBlocking { prefs.update { it.copy(regionOverride = "AU") } }
         launch()
         compose.onNodeWithText("Call").performClick()
         compose.settle()

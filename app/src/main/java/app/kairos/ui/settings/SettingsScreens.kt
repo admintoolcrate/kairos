@@ -367,7 +367,7 @@ fun AccessScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     SettingsPage("Getting here fast", onBack) {
         SectionTitle("Quick Settings tile")
-        Body("Swipe down and tap Kairos. It opens the mode you used last, and panic help opens even from the lock screen.")
+        Body("Swipe down and tap Kairos. It opens panic help even from the lock screen.")
         if (Build.VERSION.SDK_INT >= 33) {
             PrimaryButton("Add the tile", {
                 val sbm = context.getSystemService(StatusBarManager::class.java)

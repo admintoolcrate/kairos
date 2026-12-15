@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
@@ -42,6 +43,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import app.kairos.ui.theme.PanicText
+import app.kairos.ui.theme.capped
 import app.kairos.ui.theme.KairosType
 import app.kairos.ui.theme.LocalOff
 import app.kairos.ui.theme.LocalReducedMotion
@@ -104,14 +107,16 @@ fun ChoiceCard(
         onClick = onClick,
         modifier = modifier.fillMaxWidth().heightIn(min = 140.dp).semantics { role = Role.Button },
         shape = CardShape,
-        // The card colour or a 1 dp line, never both (docs/family-look.md): the one used last is
-        // filled with the tint, the other is outlined.
-        color = if (emphasised) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.background,
-        border = if (emphasised) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        color = if (emphasised) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.background,
+        border = BorderStroke(1.dp, if (emphasised) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline),
     ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
-            Text(body, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(
+            Modifier.padding(horizontal = 8.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(title, style = PanicText.Prompt.capped(), color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
+            Text(body, style = KairosType.meta, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         }
     }
 }

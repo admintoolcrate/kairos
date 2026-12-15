@@ -49,6 +49,7 @@ class PanicActivity : ComponentActivity() {
         enableEdgeToEdge()
         // Cached and after the first frame: "Hide in recent apps" never delays panic help.
         lifecycleScope.launch { prefs.hideScreen.collect { hideScreen(it) } }
+        if (savedInstanceState == null) openEntry(intent)
         setContent {
             val settings by vm.settings.collectAsStateWithLifecycle()
             KairosTheme(settings.theme, settings.motion, settings.accent) {
@@ -76,7 +77,22 @@ class PanicActivity : ComponentActivity() {
         }
     }
 
+    // singleTask can receive a new panic request while Call or check-in is still open.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openEntry(intent)
+    }
+
+    private fun openEntry(intent: Intent) {
+        vm.enter(if (intent.action == CALL) PanicPage.Call else PanicPage.Breathe)
+    }
+
     companion object {
+        private const val CALL = "app.kairos.CALL"
+
+        fun callIntent(context: Context): Intent = intent(context).setAction(CALL)
+
         fun intent(context: Context): Intent =
             Intent(context, PanicActivity::class.java)
                 .setAction("app.kairos.PANIC")

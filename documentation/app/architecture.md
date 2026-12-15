@@ -55,3 +55,18 @@ Engines, backup crypto and codec, PIN hashing, `LockTimer`, copy rules (`CopyTes
 and behaviour tests that drive the real activities under Robolectric + Hilt (`ui/`): panic never
 locked or covered, no breath hold, the country question, the cover only from the launcher,
 settings locked, hide in recent apps, Lock after, the urge flow and its optional check-in.
+
+### Panic entry coverage
+
+| Route | Automated check |
+| --- | --- |
+| App | `MainFlowTest` checks onboarding, locked home, urge access and protected settings and history. |
+| Widget | `WidgetEntryTest` renders the Glance widget with app lock on and checks the Panic help action. |
+| Quick Settings | `TileEntryTest` checks the Android 14+ pending intent while locked. The tile always opens panic help, even after an urge. |
+| Launcher shortcut | `PanicSafetyTest` reads the packaged shortcut, launches its target with app lock and reduced motion, and checks for the polite phase announcement. |
+| Direct and repeat launches | `PanicSafetyTest` checks breathing without a cover or PIN, including when a new intent arrives on the Call page. |
+
+The home call link opens the existing Call page in the panic task. It never dials a number.
+A fresh panic request returns that task to breathing, dismissing any leave prompt or optional check-in.
+On a device, repeat the entry checks with app lock and the system keyguard enabled. Include the
+pre-Android 14 tile path, TalkBack speech, gentle taps and cold-start timing.

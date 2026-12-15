@@ -73,7 +73,7 @@ fun kairosColors(dark: Boolean, accent: AccentTheme): ColorScheme {
 fun KairosTheme(
     mode: ThemeMode = ThemeMode.System,
     motion: MotionPref = MotionPref.System,
-    accent: AccentTheme = AccentTheme.Mono,
+    accent: AccentTheme = AccentTheme.Dusk,
     content: @Composable () -> Unit,
 ) {
     val dark = when (mode) {
