@@ -3,6 +3,11 @@
 Newest first. One entry per merged change, in plain words. Dates are when the work was committed.
 
 ## 2026-12-15
+- Website opening: the shared `breath` opening (a circle to breathe with, still with reduced motion)
+  replaces the hero; heading "Help, straight from the lock screen.", new lede, facts line and footer
+  line from toolcrate-family's approved copy; the disclaimer stays on the opening word for word.
+  The site starts on the Dusk accent. The phone with the screenshots moves to its own section.
+  The family lines are the new one-line promises.
 - The new family look ("precise and quiet"): black and white with five accents (Mono, Slate, Sage,
   Dusk, Tide) under Appearance, Mono until chosen, kept as `accent`; Geist and Geist Mono instead of
   EB Garamond and Inter; 10 dp buttons, 4 dp chips, 14 dp cards; no rules under titles. Home starts
