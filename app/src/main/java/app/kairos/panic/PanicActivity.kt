@@ -1,9 +1,9 @@
 package app.kairos.panic
 
+import androidx.core.net.toUri
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
@@ -64,7 +64,7 @@ class PanicActivity : ComponentActivity() {
     private fun dial(number: String) {
         val open = {
             runCatching {
-                startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + CrisisLines.dialable(number))))
+                startActivity(Intent(Intent.ACTION_DIAL, ("tel:" + CrisisLines.dialable(number)).toUri()))
             }
         }
         val km = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager

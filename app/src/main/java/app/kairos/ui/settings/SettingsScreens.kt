@@ -1,5 +1,6 @@
 package app.kairos.ui.settings
 
+import androidx.core.net.toUri
 import app.kairos.ui.theme.AccentTheme
 import app.kairos.ui.theme.KairosType
 import androidx.compose.foundation.border
@@ -451,7 +452,7 @@ fun AboutScreen(vm: SettingsViewModel, onBack: () -> Unit) {
     val context = LocalContext.current
     val open: (String) -> Unit = { url ->
         vm.lock.expectReturn()
-        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
     }
     SettingsPage("About Kairos", onBack) {
         PaperCard {

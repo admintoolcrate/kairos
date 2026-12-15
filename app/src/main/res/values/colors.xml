@@ -5,7 +5,6 @@
     <color name="mono_ink">#111111</color>
     <color name="mono_night_page">#000000</color>
     <color name="mono_night_ink">#FFFFFF</color>
-    <color name="mono_mark_ground">#111111</color>
     <color name="page">@color/mono_page</color>
     <color name="ink">@color/mono_ink</color>
 </resources>
