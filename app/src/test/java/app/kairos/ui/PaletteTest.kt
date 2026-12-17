@@ -6,6 +6,7 @@ import app.kairos.ui.theme.Mono
 import app.kairos.ui.theme.kairosColors
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.max
 import kotlin.math.min
@@ -59,6 +60,27 @@ class PaletteTest {
         AccentTheme.entries.forEach { a ->
             assertEquals(Mono.Page, kairosColors(false, a).onPrimary)
             assertEquals(Mono.NightPage, kairosColors(true, a).onPrimary)
+        }
+    }
+
+    private fun luminance(c: Color): Double {
+        fun ch(v: Float): Double = if (v <= 0.03928f) v / 12.92 else Math.pow((v + 0.055) / 1.055, 2.4)
+        return 0.2126 * ch(c.red) + 0.7152 * ch(c.green) + 0.0722 * ch(c.blue)
+    }
+
+    private fun contrast(a: Color, b: Color): Double {
+        val hi = max(luminance(a), luminance(b)); val lo = min(luminance(a), luminance(b))
+        return (hi + 0.05) / (lo + 0.05)
+    }
+
+    @Test fun `text reads at 4_5 to 1 and outlines show at 3 to 1`() {
+        listOf(false, true).forEach { dark ->
+            val s = kairosColors(dark, AccentTheme.Mono)
+            listOf(s.background, s.surfaceContainerLow).forEach { bg ->
+                assertTrue("ink, dark=$dark", contrast(s.onBackground, bg) >= 4.5)
+                assertTrue("muted, dark=$dark", contrast(s.onSurfaceVariant, bg) >= 4.5)
+                assertTrue("outline, dark=$dark", contrast(s.outline, bg) >= 3.0)
+            }
         }
     }
 

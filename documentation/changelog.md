@@ -2,6 +2,13 @@
 
 Newest first. One entry per merged change, in plain words. Dates are when the work was committed.
 
+## 2026-12-17
+- Outlines at 3:1: a new outline grey (`#8E8E8E` by day, `#636363` at night) is the Material
+  outline role, so buttons, fields, chips, the accent choices and the two choice cards have edges
+  the WCAG minimum of 3:1 against the page. Cards keep the soft line. `PaletteTest` checks text
+  at 4.5:1 and outlines at 3:1. Follows the family guide (toolcrate-family#17). The cover on
+  opening was already off by default, as the guide now says for every app.
+
 ## 2026-12-15
 - Lint tidy: an unused colour removed, the launcher icon folder loses a version suffix that minimum
   SDK 26 makes redundant, and two links use `toUri()`. No visible change.
